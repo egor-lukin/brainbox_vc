@@ -82,5 +82,14 @@ RSpec.describe MentorRequest, type: :model do
       expect(MentorCard.count).to eq(0)
       expect(mentor_request.reload.status).to eq("not_approved")
     end
+
+    it "does not send email if the status update fails" do
+      allow_any_instance_of(MentorRequest).to receive(:update!).and_raise(ActiveRecord::RecordInvalid.new(MentorRequest.new))
+      mailer = instance_double(ActionMailer::MessageDelivery, deliver_later: true)
+      allow(PasswordsMailer).to receive(:reset).and_return(mailer)
+      expect { mentor_request.approve }.to raise_error(ActiveRecord::RecordInvalid)
+      expect(PasswordsMailer).not_to have_received(:reset)
+      expect(User.count).to eq(0)
+    end
   end
 end

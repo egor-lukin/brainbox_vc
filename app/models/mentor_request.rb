@@ -11,8 +11,9 @@ class MentorRequest < ApplicationRecord
   validates :email_address, uniqueness: true
 
   def approve
+    new_user = nil
     transaction do
-      user = User.create!(
+      new_user = User.create!(
         role: :mentor,
         email_address: email_address,
         first_name: first_name,
@@ -20,14 +21,14 @@ class MentorRequest < ApplicationRecord
         password: SecureRandom.hex(16)
       )
       MentorCard.create!(
-        mentor: user,
+        mentor: new_user,
         current_position: current_position,
         participation_format: participation_format,
         expertise: expertise,
         recommended_by: recommended_by
       )
-      PasswordsMailer.reset(user).deliver_later
       update!(status: :approved)
     end
+    PasswordsMailer.reset(new_user).deliver_later
   end
 end
