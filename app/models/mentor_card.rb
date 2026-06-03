@@ -7,4 +7,7 @@ class MentorCard < ApplicationRecord
     time_and_money: "time_and_money",
     unknown: "unknown"
   }
+
+  validates :mentor_id, uniqueness: true
+  validates :participation_format, presence: true
 end

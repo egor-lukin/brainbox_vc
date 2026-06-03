@@ -13,6 +13,13 @@ RSpec.describe MentorCard, type: :model do
       card = create(:mentor_card, mentor: mentor, participation_format: :time_on_equity)
       expect(mentor.mentor_card).to eq(card)
     end
+
+    it "enforces one card per mentor" do
+      mentor = create(:user, :mentor)
+      create(:mentor_card, mentor: mentor)
+      duplicate = build(:mentor_card, mentor: mentor)
+      expect(duplicate).not_to be_valid
+    end
   end
 
   describe "enums" do

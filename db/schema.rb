@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_06_03_203942) do
+ActiveRecord::Schema[8.1].define(version: 2026_06_03_205446) do
   create_table "mentor_cards", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.string "current_position"
@@ -19,7 +19,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_06_03_203942) do
     t.string "participation_format"
     t.string "recommended_by"
     t.datetime "updated_at", null: false
-    t.index ["mentor_id"], name: "index_mentor_cards_on_mentor_id"
+    t.index ["mentor_id"], name: "index_mentor_cards_on_mentor_id", unique: true
   end
 
   create_table "mentor_requests", force: :cascade do |t|
@@ -34,6 +34,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_06_03_203942) do
     t.string "status", default: "not_approved", null: false
     t.string "telegram"
     t.datetime "updated_at", null: false
+    t.index ["email_address"], name: "index_mentor_requests_on_email_address", unique: true
   end
 
   create_table "sessions", force: :cascade do |t|

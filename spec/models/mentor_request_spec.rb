@@ -35,5 +35,11 @@ RSpec.describe MentorRequest, type: :model do
       request = build(:mentor_request, email_address: nil)
       expect(request).not_to be_valid
     end
+
+    it "is invalid with a duplicate email_address" do
+      create(:mentor_request, email_address: "duplicate@example.com")
+      duplicate = build(:mentor_request, email_address: "duplicate@example.com")
+      expect(duplicate).not_to be_valid
+    end
   end
 end

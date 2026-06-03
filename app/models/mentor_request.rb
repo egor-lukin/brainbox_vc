@@ -8,4 +8,5 @@ class MentorRequest < ApplicationRecord
   enum :status, { not_approved: "not_approved", approved: "approved" }
 
   validates :first_name, :last_name, :email_address, presence: true
+  validates :email_address, uniqueness: true
 end
