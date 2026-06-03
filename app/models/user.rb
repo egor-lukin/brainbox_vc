@@ -7,6 +7,8 @@ class User < ApplicationRecord
 
   normalizes :email_address, with: ->(e) { e.strip.downcase }
 
+  validates :first_name, :last_name, presence: true, if: :mentor?
+
   enum :role, { founder: "founder", mentor: "mentor" }
   enum :mentor_matcher_status, {
     not_participated: "not_participated",
