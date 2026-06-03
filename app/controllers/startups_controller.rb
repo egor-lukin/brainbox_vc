@@ -19,13 +19,14 @@ class StartupsController < ApplicationController
       clients_count: startup_request.clients_count,
       main_question: startup_request.main_question
     )
-    if @startup.save
+    ActiveRecord::Base.transaction do
+      @startup.save!
       startup_request.update!(status: :sent)
-      redirect_to startup_path(@startup)
-    else
-      @startup_request = startup_request
-      render "startup_requests/edit", status: :unprocessable_entity
     end
+    redirect_to startup_path(@startup)
+  rescue ActiveRecord::RecordInvalid
+    @startup_request = startup_request
+    render "startup_requests/edit", status: :unprocessable_entity
   rescue ActiveRecord::RecordNotFound
     head :not_found
   end
