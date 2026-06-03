@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_06_03_153226) do
+ActiveRecord::Schema[8.1].define(version: 2026_06_03_160358) do
   create_table "sessions", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.string "ip_address"
@@ -18,6 +18,20 @@ ActiveRecord::Schema[8.1].define(version: 2026_06_03_153226) do
     t.string "user_agent"
     t.integer "user_id", null: false
     t.index ["user_id"], name: "index_sessions_on_user_id"
+  end
+
+  create_table "startup_requests", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.string "description"
+    t.string "industry"
+    t.string "name"
+    t.json "request_data"
+    t.string "site"
+    t.string "stage"
+    t.string "status", default: "not_sent", null: false
+    t.datetime "updated_at", null: false
+    t.integer "user_id", null: false
+    t.index ["user_id"], name: "index_startup_requests_on_user_id"
   end
 
   create_table "users", force: :cascade do |t|
@@ -30,4 +44,5 @@ ActiveRecord::Schema[8.1].define(version: 2026_06_03_153226) do
   end
 
   add_foreign_key "sessions", "users"
+  add_foreign_key "startup_requests", "users"
 end
