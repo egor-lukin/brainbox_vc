@@ -1,5 +1,19 @@
 require 'rails_helper'
 
 RSpec.describe User, type: :model do
-  pending "add some examples to (or delete) #{__FILE__}"
+  describe "enums" do
+    it "includes mentor as a valid role" do
+      expect(User.roles).to include("mentor")
+    end
+
+    it "includes not_participated as default mentor_matcher_status" do
+      user = build(:user, :mentor)
+      expect(user.mentor_matcher_status).to eq("not_participated")
+    end
+
+    it "accepts active and inactive mentor_matcher_status" do
+      user = build(:user, :mentor, mentor_matcher_status: :active)
+      expect(user.mentor_matcher_status).to eq("active")
+    end
+  end
 end

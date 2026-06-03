@@ -3,8 +3,14 @@ class User < ApplicationRecord
   has_many :sessions, dependent: :destroy
   has_many :startup_requests, dependent: :destroy
   has_many :startups, dependent: :destroy
+  has_one :mentor_card, foreign_key: :mentor_id, dependent: :destroy
 
   normalizes :email_address, with: ->(e) { e.strip.downcase }
 
-  enum :role, { founder: "founder" }
+  enum :role, { founder: "founder", mentor: "mentor" }
+  enum :mentor_matcher_status, {
+    not_participated: "not_participated",
+    active: "active",
+    inactive: "inactive"
+  }
 end
