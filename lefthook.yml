@@ -1,0 +1,23 @@
+pre-push:
+  jobs:
+    - name: rspec
+      tags:
+        - backend
+      run: bundle exec rspec
+
+    - name: gems audit
+      tags:
+        - backend
+        - security
+      run: bundle audit
+
+pre-commit:
+  parallel: true
+  jobs:
+    - name: rubocop
+      glob: "*.rb"
+      exclude:
+        - config/application.rb
+        - config/routes.rb
+      run: bundle exec rubocop --force-exclusion -- {all_files}
+
