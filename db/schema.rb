@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_06_03_132620) do
+ActiveRecord::Schema[8.1].define(version: 2026_06_03_162227) do
   create_table "sessions", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.string "ip_address"
@@ -20,13 +20,47 @@ ActiveRecord::Schema[8.1].define(version: 2026_06_03_132620) do
     t.index ["user_id"], name: "index_sessions_on_user_id"
   end
 
+  create_table "startup_requests", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.string "description"
+    t.string "industry"
+    t.string "name"
+    t.json "request_data"
+    t.string "site"
+    t.string "stage"
+    t.string "status", default: "not_sent", null: false
+    t.datetime "updated_at", null: false
+    t.integer "user_id", null: false
+    t.index ["user_id"], name: "index_startup_requests_on_user_id"
+  end
+
+  create_table "startups", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.string "description"
+    t.string "industry"
+    t.string "name"
+    t.json "request_data"
+    t.string "site"
+    t.string "stage"
+    t.integer "startup_request_id", null: false
+    t.string "tracking_status", default: "created", null: false
+    t.datetime "updated_at", null: false
+    t.integer "user_id", null: false
+    t.index ["startup_request_id"], name: "index_startups_on_startup_request_id"
+    t.index ["user_id"], name: "index_startups_on_user_id"
+  end
+
   create_table "users", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.string "email_address", null: false
     t.string "password_digest", null: false
+    t.string "role", default: "founder", null: false
     t.datetime "updated_at", null: false
     t.index ["email_address"], name: "index_users_on_email_address", unique: true
   end
 
   add_foreign_key "sessions", "users"
+  add_foreign_key "startup_requests", "users"
+  add_foreign_key "startups", "startup_requests"
+  add_foreign_key "startups", "users"
 end

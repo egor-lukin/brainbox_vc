@@ -1,0 +1,16 @@
+class Startup < ApplicationRecord
+  belongs_to :user
+  belongs_to :startup_request
+
+  enum :industry, { fintech: "fintech", edtech: "edtech", healthtech: "healthtech",
+                    saas: "saas", marketplace: "marketplace", other: "other" }
+  enum :stage, { pre_seed: "pre_seed", seed: "seed", series_a: "series_a" }
+  enum :tracking_status, { created: "created", ai_reviewed: "ai_reviewed",
+                           reviewed: "reviewed", mentor_assigned: "mentor_assigned" }
+
+  store_accessor :request_data, :team_users, :round, :assessment, :goal,
+                                :mrr, :clients_count, :main_question
+
+  validates :team_users, :round, :assessment, :goal,
+            :mrr, :clients_count, :main_question, presence: true
+end
