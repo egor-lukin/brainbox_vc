@@ -1,4 +1,5 @@
 class Startup < ApplicationRecord
+  # TODO rename to founder
   belongs_to :user
   belongs_to :startup_request
   belongs_to :mentor, class_name: "User", optional: true
