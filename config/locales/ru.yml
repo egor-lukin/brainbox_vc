@@ -1,0 +1,76 @@
+ru:
+  startup_requests:
+    new:
+      title: "Новая заявка"
+    edit:
+      title: "Редактировать заявку"
+    form:
+      basic_info: "Основная информация"
+      name: "Название"
+      site: "Сайт"
+      description: "Описание"
+      industry: "Отрасль"
+      stage: "Стадия"
+      team: "Команда"
+      team_users: "Участники команды"
+      investment: "Инвестиции"
+      round: "Раунд"
+      assessment: "Оценка"
+      goal: "Цель"
+      metrics: "Метрики"
+      mrr: "MRR"
+      clients_count: "Количество клиентов"
+      main_question: "Главный вопрос"
+      save: "Сохранить"
+      send: "Отправить"
+  startups:
+    show:
+      tracking_status: "Статус"
+      nav:
+        dashboard: "Дашборд"
+        pulse: "Пульс"
+        calendar: "Календарь"
+        tasks: "Задачи"
+        metrics: "Метрики"
+  users:
+    show:
+      startup_requests: "Мои заявки"
+      startups: "Мои стартапы"
+      edit: "Редактировать"
+      show: "Просмотр"
+  enums:
+    industry:
+      fintech: "Финтех"
+      edtech: "Эдтех"
+      healthtech: "Хелстех"
+      saas: "SaaS"
+      marketplace: "Маркетплейс"
+      other: "Другое"
+    stage:
+      pre_seed: "Pre-Seed"
+      seed: "Seed"
+      series_a: "Series A"
+    tracking_status:
+      created: "Создан"
+      ai_reviewed: "Проверен AI"
+      reviewed: "Проверен"
+      mentor_assigned: "Назначен ментор"
+  activerecord:
+    errors:
+      models:
+        startup:
+          attributes:
+            team_users:
+              blank: "не может быть пустым"
+            round:
+              blank: "не может быть пустым"
+            assessment:
+              blank: "не может быть пустым"
+            goal:
+              blank: "не может быть пустым"
+            mrr:
+              blank: "не может быть пустым"
+            clients_count:
+              blank: "не может быть пустым"
+            main_question:
+              blank: "не может быть пустым"
