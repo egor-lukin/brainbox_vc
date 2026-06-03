@@ -5,7 +5,3 @@ module AuthenticationHelpers
     cookies[:session_id] = signed_value
   end
 end
-
-RSpec.configure do |config|
-  config.include AuthenticationHelpers, type: :request
-end
