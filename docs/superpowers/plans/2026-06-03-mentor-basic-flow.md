@@ -81,13 +81,12 @@ FactoryBot.define do
     sequence(:email_address) { |n| "user#{n}@example.com" }
     password { "password" }
     password_confirmation { "password" }
-    role { "founder" }
+    role { :founder }
+    first_name { "Jane" }
+    last_name { "Doe" }
 
     trait :mentor do
-      sequence(:email_address) { |n| "mentor#{n}@example.com" }
-      role { "mentor" }
-      first_name { "Jane" }
-      last_name { "Doe" }
+      role { :mentor }
     end
   end
 end
@@ -116,7 +115,7 @@ class AddFieldsToUsers < ActiveRecord::Migration[8.1]
   def change
     add_column :users, :first_name, :string
     add_column :users, :last_name, :string
-    add_column :users, :mentor_matcher_status, :string, default: "not_participated", null: false
+    add_column :users, :mentor_matcher_status, :string, null: false
   end
 end
 ```
@@ -186,13 +185,13 @@ RSpec.describe MentorCard, type: :model do
   describe "associations" do
     it "belongs to a mentor User" do
       mentor = create(:user, :mentor)
-      card = MentorCard.create!(mentor: mentor, participation_format: :time_on_equity)
+      card = create(:mentor_card, mentor: mentor, participation_format: :time_on_equity)
       expect(card.mentor).to eq(mentor)
     end
 
     it "is accessible from the User as mentor_card" do
       mentor = create(:user, :mentor)
-      card = MentorCard.create!(mentor: mentor, participation_format: :time_on_equity)
+      card = create(:mentor_card, mentor: mentor, participation_format: :time_on_equity)
       expect(mentor.mentor_card).to eq(card)
     end
   end
@@ -314,7 +313,7 @@ require 'rails_helper'
 RSpec.describe MentorRequest, type: :model do
   describe "defaults" do
     it "sets status to not_approved" do
-      request = MentorRequest.new
+      request = build(:mentor_request)
       expect(request.status).to eq("not_approved")
     end
   end
@@ -657,9 +656,9 @@ class MentorRequest < ApplicationRecord
         expertise: expertise,
         recommended_by: recommended_by
       )
-      PasswordsMailer.reset(user).deliver_later
       update!(status: :approved)
     end
+    PasswordsMailer.reset(user).deliver_later
   end
 end
 ```
