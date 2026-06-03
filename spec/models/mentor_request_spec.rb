@@ -42,4 +42,45 @@ RSpec.describe MentorRequest, type: :model do
       expect(duplicate).not_to be_valid
     end
   end
+
+  describe "#approve" do
+    subject(:mentor_request) { create(:mentor_request) }
+
+    it "creates a mentor User with the request's name and email" do
+      expect { mentor_request.approve }.to change(User, :count).by(1)
+      user = User.find_by(email_address: mentor_request.email_address)
+      expect(user.role).to eq("mentor")
+      expect(user.first_name).to eq(mentor_request.first_name)
+      expect(user.last_name).to eq(mentor_request.last_name)
+    end
+
+    it "creates a MentorCard linked to the new user" do
+      expect { mentor_request.approve }.to change(MentorCard, :count).by(1)
+      user = User.find_by(email_address: mentor_request.email_address)
+      card = user.mentor_card
+      expect(card.current_position).to eq(mentor_request.current_position)
+      expect(card.participation_format).to eq(mentor_request.participation_format)
+      expect(card.expertise).to eq(mentor_request.expertise)
+      expect(card.recommended_by).to eq(mentor_request.recommended_by)
+    end
+
+    it "sends a password reset email to the new user" do
+      mailer = instance_double(ActionMailer::MessageDelivery, deliver_later: true)
+      allow(PasswordsMailer).to receive(:reset).and_return(mailer)
+      mentor_request.approve
+      expect(PasswordsMailer).to have_received(:reset).with(an_instance_of(User))
+    end
+
+    it "marks itself as approved" do
+      mentor_request.approve
+      expect(mentor_request.reload.status).to eq("approved")
+    end
+
+    it "rolls back all changes if user creation fails" do
+      allow(User).to receive(:create!).and_raise(ActiveRecord::RecordInvalid.new(User.new))
+      expect { mentor_request.approve }.to raise_error(ActiveRecord::RecordInvalid)
+      expect(MentorCard.count).to eq(0)
+      expect(mentor_request.reload.status).to eq("not_approved")
+    end
+  end
 end
