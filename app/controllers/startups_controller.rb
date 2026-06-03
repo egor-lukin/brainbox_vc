@@ -24,7 +24,7 @@ class StartupsController < ApplicationController
       redirect_to startup_path(@startup)
     else
       @startup_request = startup_request
-      head :unprocessable_entity
+      render "startup_requests/edit", status: :unprocessable_entity
     end
   rescue ActiveRecord::RecordNotFound
     head :not_found
