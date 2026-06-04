@@ -1,7 +1,7 @@
 class CreateMentorCards < ActiveRecord::Migration[8.1]
   def change
     create_table :mentor_cards do |t|
-      t.integer :mentor_id, null: false
+      t.references :mentor, foreign_key: { to_table: :users }, index: { unique: true }, null: false
       t.string :current_position
       t.string :participation_format
       t.text :expertise
@@ -9,7 +9,5 @@ class CreateMentorCards < ActiveRecord::Migration[8.1]
 
       t.timestamps
     end
-    add_index :mentor_cards, :mentor_id
-    add_foreign_key :mentor_cards, :users, column: :mentor_id
   end
 end

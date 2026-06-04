@@ -5,7 +5,7 @@ class MentorRequest < ApplicationRecord
     time_and_money: "time_and_money",
     unknown: "unknown"
   }
-  enum :status, { not_approved: "not_approved", approved: "approved" }
+  enum :status, { not_approved: "not_approved", approved: "approved" }, default: :not_approved
 
   normalizes :email_address, with: ->(e) { e.strip.downcase }
 

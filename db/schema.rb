@@ -10,12 +10,12 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_06_04_070347) do
+ActiveRecord::Schema[8.1].define(version: 2026_06_03_203942) do
   create_table "mentor_cards", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.string "current_position"
     t.text "expertise"
-    t.integer "mentor_id"
+    t.integer "mentor_id", null: false
     t.string "participation_format"
     t.string "recommended_by"
     t.datetime "updated_at", null: false
@@ -31,7 +31,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_06_04_070347) do
     t.string "last_name"
     t.string "participation_format"
     t.string "recommended_by"
-    t.string "status", default: "not_approved", null: false
+    t.string "status", null: false
     t.string "telegram"
     t.datetime "updated_at", null: false
     t.index ["email_address"], name: "index_mentor_requests_on_email_address", unique: true
@@ -85,13 +85,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_06_04_070347) do
     t.string "email_address", null: false
     t.string "first_name"
     t.string "last_name"
-    t.string "mentor_matcher_status", default: "not_participated", null: false
+    t.string "mentor_matcher_status"
     t.string "password_digest", null: false
     t.string "role", default: "founder", null: false
     t.datetime "updated_at", null: false
     t.index ["email_address"], name: "index_users_on_email_address", unique: true
   end
 
+  add_foreign_key "mentor_cards", "users", column: "mentor_id"
   add_foreign_key "sessions", "users"
   add_foreign_key "startup_requests", "users"
   add_foreign_key "startups", "startup_requests"

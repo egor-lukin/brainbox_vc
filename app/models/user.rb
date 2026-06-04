@@ -14,5 +14,5 @@ class User < ApplicationRecord
     not_participated: "not_participated",
     active: "active",
     inactive: "inactive"
-  }
+  }, default: :not_participated
 end
