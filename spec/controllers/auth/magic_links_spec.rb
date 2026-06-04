@@ -26,4 +26,27 @@ RSpec.describe "Auth::MagicLinks", type: :request do
       expect(response).to redirect_to(new_auth_magic_link_path)
     end
   end
+
+  describe "GET /auth/magic_links/:token" do
+    let(:user) { create(:user, :mentor) }
+
+    it "signs in the user and redirects to root when token is valid" do
+      token = user.generate_token_for(:magic_login)
+      get auth_magic_link_path(token: token)
+      expect(response).to redirect_to(root_path)
+      expect(user.sessions.count).to eq(1)
+    end
+
+    it "redirects to new_auth_magic_link_path when token is invalid" do
+      get auth_magic_link_path(token: "bad-token")
+      expect(response).to redirect_to(new_auth_magic_link_path)
+    end
+
+    it "redirects to new_auth_magic_link_path when token is expired" do
+      token = nil
+      travel_to(20.minutes.ago) { token = user.generate_token_for(:magic_login) }
+      get auth_magic_link_path(token: token)
+      expect(response).to redirect_to(new_auth_magic_link_path)
+    end
+  end
 end

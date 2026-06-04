@@ -1,4 +1,6 @@
 class User < ApplicationRecord
+  generates_token_for :magic_login, expires_in: 15.minutes
+
   has_secure_password
   has_many :sessions, dependent: :destroy
   has_many :startup_requests, dependent: :destroy
@@ -11,6 +13,10 @@ class User < ApplicationRecord
   validates :first_name, :last_name, presence: true, if: :mentor?
 
   enum :role, { founder: "founder", mentor: "mentor" }
+
+  enum :confirmation_status, { not_approved: "not_approved", approved: "approved" }, default: :not_approved
+
+  # TODO remove matcher info (admin only functionality)
   enum :mentor_matcher_status, {
     not_participated: "not_participated",
     active: "active",
