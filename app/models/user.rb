@@ -22,4 +22,6 @@ class User < ApplicationRecord
     active: "active",
     inactive: "inactive"
   }, default: :not_participated
+
+  scope :suggested_mentors, -> { independent_mentor.or(partner_mentor) }
 end
