@@ -7,10 +7,15 @@ class MentorRequest < ApplicationRecord
   }
   enum :status, { not_approved: "not_approved", approved: "approved" }
 
+  normalizes :email_address, with: ->(e) { e.strip.downcase }
+
   validates :first_name, :last_name, :email_address, presence: true
   validates :email_address, uniqueness: true
+  validates :participation_format, presence: true
 
   def approve
+    raise "MentorRequest is already approved" if approved?
+
     new_user = nil
     transaction do
       new_user = User.create!(

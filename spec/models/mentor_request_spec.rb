@@ -41,6 +41,16 @@ RSpec.describe MentorRequest, type: :model do
       duplicate = build(:mentor_request, email_address: "duplicate@example.com")
       expect(duplicate).not_to be_valid
     end
+
+    it "is invalid without participation_format" do
+      request = build(:mentor_request, participation_format: nil)
+      expect(request).not_to be_valid
+    end
+
+    it "normalizes email_address to lowercase" do
+      request = build(:mentor_request, email_address: "JANE@EXAMPLE.COM")
+      expect(request.email_address).to eq("jane@example.com")
+    end
   end
 
   describe "#approve" do
@@ -81,6 +91,11 @@ RSpec.describe MentorRequest, type: :model do
       expect { mentor_request.approve }.to raise_error(ActiveRecord::RecordInvalid)
       expect(MentorCard.count).to eq(0)
       expect(mentor_request.reload.status).to eq("not_approved")
+    end
+
+    it "raises if already approved" do
+      mentor_request.approve
+      expect { mentor_request.approve }.to raise_error(RuntimeError, "MentorRequest is already approved")
     end
 
     it "does not send email if the status update fails" do
