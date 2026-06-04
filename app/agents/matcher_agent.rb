@@ -5,7 +5,7 @@ class MatcherAgent
   end
 
   def run
-    mentors = User.mentor.includes(:mentor_card)
+    mentors = User.independent_mentor.includes(:mentor_card)
     mentor_list = format_mentor_list(mentors)
 
     system_content = "You are a mentor matching assistant for a startup accelerator.\n\n" \

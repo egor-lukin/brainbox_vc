@@ -19,7 +19,7 @@ class MentorRequest < ApplicationRecord
     new_user = nil
     transaction do
       new_user = User.create!(
-        role: :mentor,
+        role: :independent_mentor,
         email_address: email_address,
         first_name: first_name,
         last_name: last_name,

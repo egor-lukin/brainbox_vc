@@ -59,7 +59,7 @@ RSpec.describe MentorRequest, type: :model do
     it "creates a mentor User with the request's name and email" do
       expect { mentor_request.approve }.to change(User, :count).by(1)
       user = User.find_by(email_address: mentor_request.email_address)
-      expect(user.role).to eq("mentor")
+      expect(user.role).to eq("independent_mentor")
       expect(user.first_name).to eq(mentor_request.first_name)
       expect(user.last_name).to eq(mentor_request.last_name)
     end
