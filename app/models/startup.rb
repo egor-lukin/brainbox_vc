@@ -1,6 +1,8 @@
 class Startup < ApplicationRecord
   belongs_to :user
   belongs_to :startup_request
+  belongs_to :mentor, class_name: "User", optional: true
+  belongs_to :mentor_matcher, class_name: "User", optional: true
 
   enum :industry, { fintech: "fintech", edtech: "edtech", healthtech: "healthtech",
                     saas: "saas", marketplace: "marketplace", other: "other" }
