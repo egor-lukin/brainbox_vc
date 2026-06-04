@@ -1,0 +1,4 @@
+Monthly update: We hit 100k MRR this month.
+Risks: Churn is rising.
+Hypothesis: Our pricing model needs adjustment.
+Next steps: Review pricing tiers.

@@ -2,7 +2,7 @@ FactoryBot.define do
   factory :startup do
     association :user
     association :startup_request, factory: [ :startup_request, :with_all_fields ]
-    name { "My Startup" }
+    sequence(:name) { |n| "My Startup #{n}" }
     site { "https://example.com" }
     description { "A great startup" }
     industry { "saas" }

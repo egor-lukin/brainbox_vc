@@ -1,0 +1,32 @@
+class Mentor::MonthlyUpdatesController < Mentor::BaseController
+  before_action :set_startup
+
+  def index
+    @monthly_updates = @startup.monthly_updates.order(created_at: :desc)
+  end
+
+  def new
+    @monthly_update = MonthlyUpdate.new
+  end
+
+  def create
+    file = params[:transcript_file]
+    @monthly_update = MonthlyUpdate.new
+
+    if file.nil? || file.size > 5.megabytes
+      return render :new, status: :unprocessable_entity
+    end
+
+    @monthly_update = @startup.monthly_updates.create!(raw_transcript_text: file.read)
+    Workflows::MonthlyUpdateSummarizationWorkflowJob.perform_later(@monthly_update.id)
+    redirect_to mentor_startup_monthly_updates_path(@startup)
+  end
+
+  private
+
+  def set_startup
+    @startup = Current.session.user.mentored_startups.find(params[:startup_id])
+  rescue ActiveRecord::RecordNotFound
+    head :not_found
+  end
+end

@@ -1,0 +1,11 @@
+<h1>Monthly Updates — <%= @startup.name %></h1>
+<p><%= link_to "Add Update", new_mentor_startup_monthly_update_path(@startup) %></p>
+<% @monthly_updates.each do |update| %>
+  <div>
+    <p>Status: <%= update.status %></p>
+    <p>Submitted: <%= update.created_at.strftime("%B %d, %Y") %></p>
+    <% if update.ai_summary.present? %>
+      <p>Summary: <%= update.ai_summary %></p>
+    <% end %>
+  </div>
+<% end %>

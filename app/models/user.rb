@@ -3,6 +3,7 @@ class User < ApplicationRecord
   has_many :sessions, dependent: :destroy
   has_many :startup_requests, dependent: :destroy
   has_many :startups, dependent: :destroy
+  has_many :mentored_startups, class_name: "Startup", foreign_key: :mentor_id, dependent: :nullify
   has_one :mentor_card, foreign_key: :mentor_id, dependent: :destroy
 
   normalizes :email_address, with: ->(e) { e.strip.downcase }

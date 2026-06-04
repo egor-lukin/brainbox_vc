@@ -1,0 +1,1296 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
+	"http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+
+<html xmlns="http://www.w3.org/1999/xhtml">
+
+<head>
+<title>2026-06-04-monthly-update-flow.html</title>
+<meta http-equiv="Content-Type" content="application/xhtml+xml;charset=utf-8"/>
+<link rel="stylesheet" type="text/css" media="all" href="https://cdn.jsdelivr.net/npm/github-markdown-css/github-markdown.min.css"  />
+<link rel="stylesheet" type="text/css" media="all" href="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release/build/styles/github.min.css"  /><meta name='viewport' content='width=device-width, initial-scale=1, shrink-to-fit=no'><style> body { box-sizing: border-box; max-width: 740px; width: 100%; margin: 40px auto; padding: 0 10px; } </style><script id='MathJax-script' async src='https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js'></script><script src='https://cdn.jsdelivr.net/gh/highlightjs/cdn-release/build/highlight.min.js'></script><script>document.addEventListener('DOMContentLoaded', () => { document.body.classList.add('markdown-body'); document.querySelectorAll('pre[lang] > code').forEach((code) => { code.classList.add(code.parentElement.lang); }); document.querySelectorAll('pre > code').forEach((code) => { hljs.highlightBlock(code); }); });</script>
+</head>
+
+<body>
+
+<h1 id="monthly-update-flow-implementation-plan">Monthly Update Flow —
+Implementation Plan</h1>
+<blockquote>
+<p><strong>For agentic workers:</strong> REQUIRED SUB-SKILL: Use
+superpowers:subagent-driven-development (recommended) or
+superpowers:executing-plans to implement this plan task-by-task. Steps
+use checkbox (<code>- [ ]</code>) syntax for tracking.</p>
+</blockquote>
+<p><strong>Goal:</strong> Build the monthly update flow: mentor uploads
+a <code>.txt</code> transcript, AI pipeline summarizes it and matches
+each hypothesis to up to 5 mentors, creating
+<code>MentorSuggestion</code> records.</p>
+<p><strong>Architecture:</strong> Workflow class
+(<code>app/workflows/</code>) orchestrates two ruby_llm agents
+(summarization + matcher); job in <code>app/jobs/workflows/</code> is a
+thin wrapper. Controllers live under a <code>mentor</code> namespace
+with a shared base controller for role authorization. New directories
+(<code>app/workflows</code>, <code>app/agents</code>,
+<code>app/tools</code>, <code>app/jobs/workflows</code>) are all
+autoloaded by Zeitwerk without configuration.</p>
+<p><strong>Tech Stack:</strong> Rails 8.1, ruby_llm ~1.15
+(RubyLLM::Tool, RubyLLM::Schema, Anthropic prompt caching), RSpec +
+FactoryBot, Active Job (Solid Queue)</p>
+<hr />
+<h2 id="file-map">File Map</h2>
+<p><strong>New files:</strong> -
+<code>db/migrate/TIMESTAMP_create_monthly_updates.rb</code> -
+<code>db/migrate/TIMESTAMP_create_mentor_suggestions.rb</code> -
+<code>app/models/monthly_update.rb</code> -
+<code>app/models/mentor_suggestion.rb</code> -
+<code>app/controllers/mentor/base_controller.rb</code> -
+<code>app/controllers/mentor/startups_controller.rb</code> -
+<code>app/controllers/mentor/monthly_updates_controller.rb</code> -
+<code>app/views/mentor/startups/index.html.erb</code> -
+<code>app/views/mentor/startups/show.html.erb</code> -
+<code>app/views/mentor/monthly_updates/index.html.erb</code> -
+<code>app/views/mentor/monthly_updates/new.html.erb</code> -
+<code>app/workflows/monthly_update_summarization_workflow.rb</code> -
+<code>app/jobs/workflows/monthly_update_summarization_workflow_job.rb</code>
+- <code>app/agents/summarization_agent.rb</code> -
+<code>app/agents/matcher_agent.rb</code> -
+<code>app/tools/suggest_mentor.rb</code> -
+<code>spec/models/monthly_update_spec.rb</code> -
+<code>spec/models/mentor_suggestion_spec.rb</code> -
+<code>spec/requests/mentor/startups_spec.rb</code> -
+<code>spec/requests/mentor/monthly_updates_spec.rb</code> -
+<code>spec/factories/monthly_updates.rb</code> -
+<code>spec/factories/mentor_suggestions.rb</code> -
+<code>spec/tools/suggest_mentor_spec.rb</code> -
+<code>spec/agents/summarization_agent_spec.rb</code> -
+<code>spec/agents/matcher_agent_spec.rb</code> -
+<code>spec/workflows/monthly_update_summarization_workflow_spec.rb</code>
+-
+<code>spec/jobs/workflows/monthly_update_summarization_workflow_job_spec.rb</code>
+- <code>spec/fixtures/files/transcript.txt</code></p>
+<p><strong>Modified files:</strong> - <code>config/routes.rb</code> —
+add <code>mentor</code> namespace - <code>app/models/startup.rb</code> —
+add <code>has_many :monthly_updates</code> -
+<code>app/models/user.rb</code> — add
+<code>has_many :mentored_startups</code> -
+<code>spec/models/startup_spec.rb</code> — add monthly_updates
+association test</p>
+<hr />
+<h2 id="task-1-monthlyupdate-migration-and-model">Task 1: MonthlyUpdate
+migration and model</h2>
+<p><strong>Files:</strong> - Create:
+<code>db/migrate/TIMESTAMP_create_monthly_updates.rb</code> - Create:
+<code>app/models/monthly_update.rb</code> - Create:
+<code>spec/models/monthly_update_spec.rb</code> - Create:
+<code>spec/factories/monthly_updates.rb</code></p>
+<ul class="task-list">
+<li><label><input type="checkbox" /><strong>Step 1: Write failing model
+spec</strong></label></li>
+</ul>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode ruby"><code class="sourceCode ruby"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># spec/models/monthly_update_spec.rb</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">require</span> <span class="vs">&#39;rails_helper&#39;</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="dt">RSpec</span><span class="at">.describe</span> <span class="dt">MonthlyUpdate</span>, <span class="wa">type: :model</span> <span class="cf">do</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>  describe <span class="st">&quot;associations&quot;</span> <span class="cf">do</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>    it <span class="kw">{</span> is_expected<span class="at">.to</span> belong_to(<span class="wa">:startup</span>) <span class="kw">}</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>    it <span class="kw">{</span> is_expected<span class="at">.to</span> have_many(<span class="wa">:mentor_suggestions</span>) <span class="kw">}</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>  <span class="cf">end</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>  describe <span class="st">&quot;status enum&quot;</span> <span class="cf">do</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>    it <span class="st">&quot;defaults to created&quot;</span> <span class="cf">do</span></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>      expect(<span class="dt">MonthlyUpdate</span><span class="at">.new.status</span>)<span class="at">.to</span> eq(<span class="st">&quot;created&quot;</span>)</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>    <span class="cf">end</span></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>    it <span class="st">&quot;has all expected statuses&quot;</span> <span class="cf">do</span></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>      expect(<span class="dt">MonthlyUpdate</span><span class="at">.statuses.keys</span>)<span class="at">.to</span> match_array(</span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a><span class="ot">        %w[</span><span class="st">created agent_processing_started agent_processing_completed agent_processing_failed</span><span class="ot">]</span></span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>      )</span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>    <span class="cf">end</span></span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>  <span class="cf">end</span></span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a><span class="cf">end</span></span></code></pre></div>
+<ul class="task-list">
+<li><label><input type="checkbox" /><strong>Step 2: Run test to confirm
+it fails</strong></label></li>
+</ul>
+<p>Run:
+<code>bundle exec rspec spec/models/monthly_update_spec.rb</code>
+Expected: FAIL with “uninitialized constant MonthlyUpdate”</p>
+<ul class="task-list">
+<li><label><input type="checkbox" /><strong>Step 3: Generate
+migration</strong></label></li>
+</ul>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="ex">bin/rails</span> generate migration CreateMonthlyUpdates</span></code></pre></div>
+<p>Edit the generated file (timestamp will vary):</p>
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode ruby"><code class="sourceCode ruby"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="cf">class</span> <span class="dt">CreateMonthlyUpdates</span> <span class="kw">&lt;</span> <span class="dt">ActiveRecord</span><span class="kw">::</span><span class="dt">Migration</span><span class="kw">[</span><span class="fl">8.1</span><span class="kw">]</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>  <span class="cf">def</span> change</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>    create_table <span class="wa">:monthly_updates</span> <span class="cf">do</span> <span class="kw">|</span>t<span class="kw">|</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>      t<span class="at">.references</span> <span class="wa">:startup</span>, <span class="wa">null: </span><span class="dv">false</span>, <span class="wa">foreign_key: </span><span class="dv">true</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>      t<span class="at">.string</span> <span class="wa">:status</span>, <span class="wa">null: </span><span class="dv">false</span>, <span class="wa">default: </span><span class="st">&quot;created&quot;</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>      t<span class="at">.text</span> <span class="wa">:raw_transcript_text</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>      t<span class="at">.text</span> <span class="wa">:ai_raw_response</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>      t<span class="at">.text</span> <span class="wa">:ai_summary</span></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>      t<span class="at">.json</span> <span class="wa">:ai_risks</span></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>      t<span class="at">.json</span> <span class="wa">:ai_requests</span></span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>      t<span class="at">.json</span> <span class="wa">:ai_hypothesys</span></span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>      t<span class="at">.json</span> <span class="wa">:ai_next_steps</span></span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>      t<span class="at">.timestamps</span></span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>    <span class="cf">end</span></span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a>  <span class="cf">end</span></span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a><span class="cf">end</span></span></code></pre></div>
+<p>Run: <code>bin/rails db:migrate</code></p>
+<ul class="task-list">
+<li><label><input type="checkbox" /><strong>Step 4: Write
+model</strong></label></li>
+</ul>
+<div class="sourceCode" id="cb4"><pre
+class="sourceCode ruby"><code class="sourceCode ruby"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co"># app/models/monthly_update.rb</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="cf">class</span> <span class="dt">MonthlyUpdate</span> <span class="kw">&lt;</span> <span class="dt">ApplicationRecord</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>  belongs_to <span class="wa">:startup</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>  has_many <span class="wa">:mentor_suggestions</span>, <span class="wa">dependent: :destroy</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>  enum <span class="wa">:status</span>, <span class="kw">{</span></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>    <span class="wa">created: </span><span class="st">&quot;created&quot;</span>,</span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>    <span class="wa">agent_processing_started: </span><span class="st">&quot;agent_processing_started&quot;</span>,</span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>    <span class="wa">agent_processing_completed: </span><span class="st">&quot;agent_processing_completed&quot;</span>,</span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>    <span class="wa">agent_processing_failed: </span><span class="st">&quot;agent_processing_failed&quot;</span></span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>  <span class="kw">}</span>, <span class="wa">default: :created</span></span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a><span class="cf">end</span></span></code></pre></div>
+<ul class="task-list">
+<li><label><input type="checkbox" /><strong>Step 5: Write
+factory</strong></label></li>
+</ul>
+<div class="sourceCode" id="cb5"><pre
+class="sourceCode ruby"><code class="sourceCode ruby"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co"># spec/factories/monthly_updates.rb</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="dt">FactoryBot</span><span class="at">.define</span> <span class="cf">do</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>  factory <span class="wa">:monthly_update</span> <span class="cf">do</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>    association <span class="wa">:startup</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>    status <span class="kw">{</span> <span class="st">&quot;created&quot;</span> <span class="kw">}</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>    raw_transcript_text <span class="kw">{</span> <span class="st">&quot;This month we hit 100 MRR. We hypothesize pricing is wrong.&quot;</span> <span class="kw">}</span></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>  <span class="cf">end</span></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a><span class="cf">end</span></span></code></pre></div>
+<ul class="task-list">
+<li><label><input type="checkbox" /><strong>Step 6: Run tests and
+confirm pass</strong></label></li>
+</ul>
+<p>Run:
+<code>bundle exec rspec spec/models/monthly_update_spec.rb</code>
+Expected: All green</p>
+<ul class="task-list">
+<li><label><input type="checkbox" /><strong>Step 7:
+Commit</strong></label></li>
+</ul>
+<div class="sourceCode" id="cb6"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> add db/migrate/<span class="pp">*</span>_create_monthly_updates.rb app/models/monthly_update.rb spec/models/monthly_update_spec.rb spec/factories/monthly_updates.rb db/schema.rb</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> commit <span class="at">-m</span> <span class="st">&quot;feat: add MonthlyUpdate model&quot;</span></span></code></pre></div>
+<hr />
+<h2 id="task-2-mentorsuggestion-migration-and-model">Task 2:
+MentorSuggestion migration and model</h2>
+<p><strong>Files:</strong> - Create:
+<code>db/migrate/TIMESTAMP_create_mentor_suggestions.rb</code> - Create:
+<code>app/models/mentor_suggestion.rb</code> - Create:
+<code>spec/models/mentor_suggestion_spec.rb</code> - Create:
+<code>spec/factories/mentor_suggestions.rb</code></p>
+<ul class="task-list">
+<li><label><input type="checkbox" /><strong>Step 1: Write failing model
+spec</strong></label></li>
+</ul>
+<div class="sourceCode" id="cb7"><pre
+class="sourceCode ruby"><code class="sourceCode ruby"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="co"># spec/models/mentor_suggestion_spec.rb</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="fu">require</span> <span class="vs">&#39;rails_helper&#39;</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="dt">RSpec</span><span class="at">.describe</span> <span class="dt">MentorSuggestion</span>, <span class="wa">type: :model</span> <span class="cf">do</span></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>  describe <span class="st">&quot;associations&quot;</span> <span class="cf">do</span></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>    it <span class="kw">{</span> is_expected<span class="at">.to</span> belong_to(<span class="wa">:monthly_update</span>) <span class="kw">}</span></span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>    it <span class="kw">{</span> is_expected<span class="at">.to</span> belong_to(<span class="wa">:mentor</span>)<span class="at">.class_name</span>(<span class="st">&quot;User&quot;</span>) <span class="kw">}</span></span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>  <span class="cf">end</span></span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>  describe <span class="st">&quot;validations&quot;</span> <span class="cf">do</span></span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a>    it <span class="st">&quot;is valid with score 0&quot;</span> <span class="cf">do</span></span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a>      expect(build(<span class="wa">:mentor_suggestion</span>, <span class="wa">score: </span><span class="dv">0</span>))<span class="at">.to</span> be_valid</span>
+<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a>    <span class="cf">end</span></span>
+<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a>    it <span class="st">&quot;is valid with score 100&quot;</span> <span class="cf">do</span></span>
+<span id="cb7-16"><a href="#cb7-16" aria-hidden="true" tabindex="-1"></a>      expect(build(<span class="wa">:mentor_suggestion</span>, <span class="wa">score: </span><span class="dv">100</span>))<span class="at">.to</span> be_valid</span>
+<span id="cb7-17"><a href="#cb7-17" aria-hidden="true" tabindex="-1"></a>    <span class="cf">end</span></span>
+<span id="cb7-18"><a href="#cb7-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-19"><a href="#cb7-19" aria-hidden="true" tabindex="-1"></a>    it <span class="st">&quot;is invalid with score 101&quot;</span> <span class="cf">do</span></span>
+<span id="cb7-20"><a href="#cb7-20" aria-hidden="true" tabindex="-1"></a>      suggestion <span class="kw">=</span> build(<span class="wa">:mentor_suggestion</span>, <span class="wa">score: </span><span class="dv">101</span>)</span>
+<span id="cb7-21"><a href="#cb7-21" aria-hidden="true" tabindex="-1"></a>      expect(suggestion)<span class="at">.not_to</span> be_valid</span>
+<span id="cb7-22"><a href="#cb7-22" aria-hidden="true" tabindex="-1"></a>      expect(suggestion<span class="at">.errors</span><span class="kw">[</span><span class="wa">:score</span><span class="kw">]</span>)<span class="at">.to</span> be_present</span>
+<span id="cb7-23"><a href="#cb7-23" aria-hidden="true" tabindex="-1"></a>    <span class="cf">end</span></span>
+<span id="cb7-24"><a href="#cb7-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-25"><a href="#cb7-25" aria-hidden="true" tabindex="-1"></a>    it <span class="st">&quot;is invalid with score -1&quot;</span> <span class="cf">do</span></span>
+<span id="cb7-26"><a href="#cb7-26" aria-hidden="true" tabindex="-1"></a>      suggestion <span class="kw">=</span> build(<span class="wa">:mentor_suggestion</span>, <span class="wa">score: </span><span class="kw">-</span><span class="dv">1</span>)</span>
+<span id="cb7-27"><a href="#cb7-27" aria-hidden="true" tabindex="-1"></a>      expect(suggestion)<span class="at">.not_to</span> be_valid</span>
+<span id="cb7-28"><a href="#cb7-28" aria-hidden="true" tabindex="-1"></a>    <span class="cf">end</span></span>
+<span id="cb7-29"><a href="#cb7-29" aria-hidden="true" tabindex="-1"></a>  <span class="cf">end</span></span>
+<span id="cb7-30"><a href="#cb7-30" aria-hidden="true" tabindex="-1"></a><span class="cf">end</span></span></code></pre></div>
+<ul class="task-list">
+<li><label><input type="checkbox" /><strong>Step 2: Run test to confirm
+it fails</strong></label></li>
+</ul>
+<p>Run:
+<code>bundle exec rspec spec/models/mentor_suggestion_spec.rb</code>
+Expected: FAIL with “uninitialized constant MentorSuggestion”</p>
+<ul class="task-list">
+<li><label><input type="checkbox" /><strong>Step 3: Generate
+migration</strong></label></li>
+</ul>
+<div class="sourceCode" id="cb8"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="ex">bin/rails</span> generate migration CreateMentorSuggestions</span></code></pre></div>
+<p>Edit the generated file:</p>
+<div class="sourceCode" id="cb9"><pre
+class="sourceCode ruby"><code class="sourceCode ruby"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="cf">class</span> <span class="dt">CreateMentorSuggestions</span> <span class="kw">&lt;</span> <span class="dt">ActiveRecord</span><span class="kw">::</span><span class="dt">Migration</span><span class="kw">[</span><span class="fl">8.1</span><span class="kw">]</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>  <span class="cf">def</span> change</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>    create_table <span class="wa">:mentor_suggestions</span> <span class="cf">do</span> <span class="kw">|</span>t<span class="kw">|</span></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>      t<span class="at">.references</span> <span class="wa">:monthly_update</span>, <span class="wa">null: </span><span class="dv">false</span>, <span class="wa">foreign_key: </span><span class="dv">true</span></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>      t<span class="at">.references</span> <span class="wa">:mentor</span>, <span class="wa">null: </span><span class="dv">false</span>, <span class="wa">foreign_key: </span><span class="kw">{</span> <span class="wa">to_table: :users</span> <span class="kw">}</span></span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>      t<span class="at">.text</span> <span class="wa">:hypotheses</span>, <span class="wa">null: </span><span class="dv">false</span></span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>      t<span class="at">.text</span> <span class="wa">:explanation</span>, <span class="wa">null: </span><span class="dv">false</span></span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>      t<span class="at">.integer</span> <span class="wa">:score</span>, <span class="wa">null: </span><span class="dv">false</span></span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a>      t<span class="at">.timestamps</span></span>
+<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a>    <span class="cf">end</span></span>
+<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a>  <span class="cf">end</span></span>
+<span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a><span class="cf">end</span></span></code></pre></div>
+<p>Run: <code>bin/rails db:migrate</code></p>
+<ul class="task-list">
+<li><label><input type="checkbox" /><strong>Step 4: Write
+model</strong></label></li>
+</ul>
+<div class="sourceCode" id="cb10"><pre
+class="sourceCode ruby"><code class="sourceCode ruby"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="co"># app/models/mentor_suggestion.rb</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="cf">class</span> <span class="dt">MentorSuggestion</span> <span class="kw">&lt;</span> <span class="dt">ApplicationRecord</span></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>  belongs_to <span class="wa">:monthly_update</span></span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>  belongs_to <span class="wa">:mentor</span>, <span class="wa">class_name: </span><span class="st">&quot;User&quot;</span></span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>  validates <span class="wa">:score</span>, <span class="wa">numericality: </span><span class="kw">{</span> <span class="cf">in</span>: <span class="dv">0</span><span class="kw">..</span><span class="dv">100</span> <span class="kw">}</span></span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a><span class="cf">end</span></span></code></pre></div>
+<ul class="task-list">
+<li><label><input type="checkbox" /><strong>Step 5: Write
+factory</strong></label></li>
+</ul>
+<div class="sourceCode" id="cb11"><pre
+class="sourceCode ruby"><code class="sourceCode ruby"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="co"># spec/factories/mentor_suggestions.rb</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="dt">FactoryBot</span><span class="at">.define</span> <span class="cf">do</span></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>  factory <span class="wa">:mentor_suggestion</span> <span class="cf">do</span></span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>    association <span class="wa">:monthly_update</span></span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>    association <span class="wa">:mentor</span>, <span class="wa">factory: </span><span class="kw">[</span><span class="wa">:user</span>, <span class="wa">:mentor</span><span class="kw">]</span></span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>    hypotheses <span class="kw">{</span> <span class="st">&quot;Pricing model needs adjustment&quot;</span> <span class="kw">}</span></span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>    explanation <span class="kw">{</span> <span class="st">&quot;This mentor has expertise in SaaS pricing&quot;</span> <span class="kw">}</span></span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a>    score <span class="kw">{</span> <span class="dv">85</span> <span class="kw">}</span></span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a>  <span class="cf">end</span></span>
+<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a><span class="cf">end</span></span></code></pre></div>
+<ul class="task-list">
+<li><label><input type="checkbox" /><strong>Step 6: Run tests and
+confirm pass</strong></label></li>
+</ul>
+<p>Run:
+<code>bundle exec rspec spec/models/mentor_suggestion_spec.rb</code>
+Expected: All green</p>
+<ul class="task-list">
+<li><label><input type="checkbox" /><strong>Step 7:
+Commit</strong></label></li>
+</ul>
+<div class="sourceCode" id="cb12"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> add db/migrate/<span class="pp">*</span>_create_mentor_suggestions.rb app/models/mentor_suggestion.rb spec/models/mentor_suggestion_spec.rb spec/factories/mentor_suggestions.rb db/schema.rb</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> commit <span class="at">-m</span> <span class="st">&quot;feat: add MentorSuggestion model&quot;</span></span></code></pre></div>
+<hr />
+<h2 id="task-3-update-startup-and-user-models">Task 3: Update Startup
+and User models</h2>
+<p><strong>Files:</strong> - Modify: <code>app/models/startup.rb</code>
+- Modify: <code>app/models/user.rb</code> - Modify:
+<code>spec/models/startup_spec.rb</code></p>
+<ul class="task-list">
+<li><label><input type="checkbox" /><strong>Step 1: Add failing test for
+Startup#monthly_updates</strong></label></li>
+</ul>
+<p>In <code>spec/models/startup_spec.rb</code>, add a new describe block
+at the end:</p>
+<div class="sourceCode" id="cb13"><pre
+class="sourceCode ruby"><code class="sourceCode ruby"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>describe <span class="st">&quot;monthly updates&quot;</span> <span class="cf">do</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>  it <span class="kw">{</span> is_expected<span class="at">.to</span> have_many(<span class="wa">:monthly_updates</span>) <span class="kw">}</span></span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a><span class="cf">end</span></span></code></pre></div>
+<p>Run: <code>bundle exec rspec spec/models/startup_spec.rb</code>
+Expected: FAIL on the new example</p>
+<ul class="task-list">
+<li><label><input type="checkbox" /><strong>Step 2: Add has_many
+:monthly_updates to Startup</strong></label></li>
+</ul>
+<p>In <code>app/models/startup.rb</code>, add after the
+<code>enum :tracking_status</code> line:</p>
+<div class="sourceCode" id="cb14"><pre
+class="sourceCode ruby"><code class="sourceCode ruby"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>has_many <span class="wa">:monthly_updates</span>, <span class="wa">dependent: :destroy</span></span></code></pre></div>
+<ul class="task-list">
+<li><label><input type="checkbox" /><strong>Step 3: Add has_many
+:mentored_startups to User</strong></label></li>
+</ul>
+<p>In <code>app/models/user.rb</code>, add after
+<code>has_many :startups</code>:</p>
+<div class="sourceCode" id="cb15"><pre
+class="sourceCode ruby"><code class="sourceCode ruby"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>has_many <span class="wa">:mentored_startups</span>, <span class="wa">class_name: </span><span class="st">&quot;Startup&quot;</span>, <span class="wa">foreign_key: :mentor_id</span>, <span class="wa">dependent: :nullify</span></span></code></pre></div>
+<p>Note: <code>mentored_startups</code> scopes to startups where the
+user is the <em>assigned mentor</em> (<code>mentor_id</code>), distinct
+from <code>startups</code> where the user is the founder
+(<code>user_id</code>). Mentor controllers use
+<code>mentored_startups</code> for authorization.</p>
+<ul class="task-list">
+<li><label><input type="checkbox" /><strong>Step 4: Run tests and
+confirm pass</strong></label></li>
+</ul>
+<p>Run: <code>bundle exec rspec spec/models/startup_spec.rb</code>
+Expected: All green</p>
+<ul class="task-list">
+<li><label><input type="checkbox" /><strong>Step 5:
+Commit</strong></label></li>
+</ul>
+<div class="sourceCode" id="cb16"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> add app/models/startup.rb app/models/user.rb spec/models/startup_spec.rb</span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> commit <span class="at">-m</span> <span class="st">&quot;feat: add monthly_updates to Startup, mentored_startups to User&quot;</span></span></code></pre></div>
+<hr />
+<h2 id="task-4-routes-and-mentorbasecontroller">Task 4: Routes and
+Mentor::BaseController</h2>
+<p><strong>Files:</strong> - Modify: <code>config/routes.rb</code> -
+Create: <code>app/controllers/mentor/base_controller.rb</code></p>
+<ul class="task-list">
+<li><label><input type="checkbox" /><strong>Step 1: Add mentor namespace
+routes</strong></label></li>
+</ul>
+<p>In <code>config/routes.rb</code>, add inside
+<code>Rails.application.routes.draw do</code>:</p>
+<div class="sourceCode" id="cb17"><pre
+class="sourceCode ruby"><code class="sourceCode ruby"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>namespace <span class="wa">:mentor</span> <span class="cf">do</span></span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>  resources <span class="wa">:startups</span>, <span class="wa">only: </span><span class="kw">[</span><span class="wa">:index</span>, <span class="wa">:show</span><span class="kw">]</span> <span class="cf">do</span></span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>    resources <span class="wa">:monthly_updates</span>, <span class="wa">only: </span><span class="kw">[</span><span class="wa">:index</span>, <span class="wa">:new</span>, <span class="wa">:create</span><span class="kw">]</span></span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a>  <span class="cf">end</span></span>
+<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a><span class="cf">end</span></span></code></pre></div>
+<ul class="task-list">
+<li><label><input type="checkbox" /><strong>Step 2: Verify
+routes</strong></label></li>
+</ul>
+<p>Run: <code>bin/rails routes | grep mentor</code></p>
+<p>Expected output includes these routes:</p>
+<pre><code>mentor_startups                        GET  /mentor/startups(.:format)
+mentor_startup                         GET  /mentor/startups/:id(.:format)
+mentor_startup_monthly_updates         GET  /mentor/startups/:startup_id/monthly_updates(.:format)
+new_mentor_startup_monthly_update      GET  /mentor/startups/:startup_id/monthly_updates/new(.:format)
+mentor_startup_monthly_updates         POST /mentor/startups/:startup_id/monthly_updates(.:format)</code></pre>
+<ul class="task-list">
+<li><label><input type="checkbox" /><strong>Step 3: Create
+Mentor::BaseController</strong></label></li>
+</ul>
+<div class="sourceCode" id="cb19"><pre
+class="sourceCode ruby"><code class="sourceCode ruby"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="co"># app/controllers/mentor/base_controller.rb</span></span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a><span class="cf">class</span> <span class="dt">Mentor</span><span class="kw">::</span><span class="dt">BaseController</span> <span class="kw">&lt;</span> <span class="dt">ApplicationController</span></span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a>  before_action <span class="wa">:require_mentor!</span></span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">private</span></span>
+<span id="cb19-6"><a href="#cb19-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-7"><a href="#cb19-7" aria-hidden="true" tabindex="-1"></a>  <span class="cf">def</span> require_mentor!</span>
+<span id="cb19-8"><a href="#cb19-8" aria-hidden="true" tabindex="-1"></a>    redirect_to root_path <span class="cf">unless</span> <span class="dt">Current</span><span class="at">.session.user.mentor?</span></span>
+<span id="cb19-9"><a href="#cb19-9" aria-hidden="true" tabindex="-1"></a>  <span class="cf">end</span></span>
+<span id="cb19-10"><a href="#cb19-10" aria-hidden="true" tabindex="-1"></a><span class="cf">end</span></span></code></pre></div>
+<ul class="task-list">
+<li><label><input type="checkbox" /><strong>Step 4:
+Commit</strong></label></li>
+</ul>
+<div class="sourceCode" id="cb20"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> add config/routes.rb app/controllers/mentor/base_controller.rb</span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> commit <span class="at">-m</span> <span class="st">&quot;feat: add mentor namespace routes and Mentor::BaseController&quot;</span></span></code></pre></div>
+<hr />
+<h2 id="task-5-mentorstartupscontroller-views-request-spec">Task 5:
+Mentor::StartupsController + views + request spec</h2>
+<p><strong>Files:</strong> - Create:
+<code>app/controllers/mentor/startups_controller.rb</code> - Create:
+<code>app/views/mentor/startups/index.html.erb</code> - Create:
+<code>app/views/mentor/startups/show.html.erb</code> - Create:
+<code>spec/requests/mentor/startups_spec.rb</code></p>
+<ul class="task-list">
+<li><label><input type="checkbox" /><strong>Step 1: Write failing
+request spec</strong></label></li>
+</ul>
+<div class="sourceCode" id="cb21"><pre
+class="sourceCode ruby"><code class="sourceCode ruby"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="co"># spec/requests/mentor/startups_spec.rb</span></span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a><span class="fu">require</span> <span class="vs">&#39;rails_helper&#39;</span></span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a><span class="dt">RSpec</span><span class="at">.describe</span> <span class="st">&quot;Mentor::Startups&quot;</span>, <span class="wa">type: :request</span> <span class="cf">do</span></span>
+<span id="cb21-5"><a href="#cb21-5" aria-hidden="true" tabindex="-1"></a>  let(<span class="wa">:mentor</span>) <span class="kw">{</span> create(<span class="wa">:user</span>, <span class="wa">:mentor</span>) <span class="kw">}</span></span>
+<span id="cb21-6"><a href="#cb21-6" aria-hidden="true" tabindex="-1"></a>  let(<span class="wa">:founder</span>) <span class="kw">{</span> create(<span class="wa">:user</span>) <span class="kw">}</span></span>
+<span id="cb21-7"><a href="#cb21-7" aria-hidden="true" tabindex="-1"></a>  let!(<span class="wa">:startup</span>) <span class="kw">{</span> create(<span class="wa">:startup</span>, <span class="wa">user: </span>founder, <span class="wa">mentor: </span>mentor) <span class="kw">}</span></span>
+<span id="cb21-8"><a href="#cb21-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-9"><a href="#cb21-9" aria-hidden="true" tabindex="-1"></a>  describe <span class="st">&quot;GET /mentor/startups&quot;</span> <span class="cf">do</span></span>
+<span id="cb21-10"><a href="#cb21-10" aria-hidden="true" tabindex="-1"></a>    context <span class="st">&quot;when unauthenticated&quot;</span> <span class="cf">do</span></span>
+<span id="cb21-11"><a href="#cb21-11" aria-hidden="true" tabindex="-1"></a>      it <span class="st">&quot;redirects to sign in&quot;</span> <span class="cf">do</span></span>
+<span id="cb21-12"><a href="#cb21-12" aria-hidden="true" tabindex="-1"></a>        get mentor_startups_path</span>
+<span id="cb21-13"><a href="#cb21-13" aria-hidden="true" tabindex="-1"></a>        expect(response)<span class="at">.to</span> redirect_to(new_session_path)</span>
+<span id="cb21-14"><a href="#cb21-14" aria-hidden="true" tabindex="-1"></a>      <span class="cf">end</span></span>
+<span id="cb21-15"><a href="#cb21-15" aria-hidden="true" tabindex="-1"></a>    <span class="cf">end</span></span>
+<span id="cb21-16"><a href="#cb21-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-17"><a href="#cb21-17" aria-hidden="true" tabindex="-1"></a>    context <span class="st">&quot;when authenticated as founder (not mentor)&quot;</span> <span class="cf">do</span></span>
+<span id="cb21-18"><a href="#cb21-18" aria-hidden="true" tabindex="-1"></a>      before <span class="kw">{</span> sign_in(founder) <span class="kw">}</span></span>
+<span id="cb21-19"><a href="#cb21-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-20"><a href="#cb21-20" aria-hidden="true" tabindex="-1"></a>      it <span class="st">&quot;redirects to root&quot;</span> <span class="cf">do</span></span>
+<span id="cb21-21"><a href="#cb21-21" aria-hidden="true" tabindex="-1"></a>        get mentor_startups_path</span>
+<span id="cb21-22"><a href="#cb21-22" aria-hidden="true" tabindex="-1"></a>        expect(response)<span class="at">.to</span> redirect_to(root_path)</span>
+<span id="cb21-23"><a href="#cb21-23" aria-hidden="true" tabindex="-1"></a>      <span class="cf">end</span></span>
+<span id="cb21-24"><a href="#cb21-24" aria-hidden="true" tabindex="-1"></a>    <span class="cf">end</span></span>
+<span id="cb21-25"><a href="#cb21-25" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-26"><a href="#cb21-26" aria-hidden="true" tabindex="-1"></a>    context <span class="st">&quot;when authenticated as mentor&quot;</span> <span class="cf">do</span></span>
+<span id="cb21-27"><a href="#cb21-27" aria-hidden="true" tabindex="-1"></a>      before <span class="kw">{</span> sign_in(mentor) <span class="kw">}</span></span>
+<span id="cb21-28"><a href="#cb21-28" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-29"><a href="#cb21-29" aria-hidden="true" tabindex="-1"></a>      it <span class="st">&quot;returns 200 and lists mentored startups&quot;</span> <span class="cf">do</span></span>
+<span id="cb21-30"><a href="#cb21-30" aria-hidden="true" tabindex="-1"></a>        get mentor_startups_path</span>
+<span id="cb21-31"><a href="#cb21-31" aria-hidden="true" tabindex="-1"></a>        expect(response)<span class="at">.to</span> have_http_status(<span class="wa">:ok</span>)</span>
+<span id="cb21-32"><a href="#cb21-32" aria-hidden="true" tabindex="-1"></a>        expect(response<span class="at">.body</span>)<span class="at">.to</span> <span class="fu">include</span>(startup<span class="at">.name</span>)</span>
+<span id="cb21-33"><a href="#cb21-33" aria-hidden="true" tabindex="-1"></a>      <span class="cf">end</span></span>
+<span id="cb21-34"><a href="#cb21-34" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-35"><a href="#cb21-35" aria-hidden="true" tabindex="-1"></a>      it <span class="st">&quot;does not list startups not assigned to this mentor&quot;</span> <span class="cf">do</span></span>
+<span id="cb21-36"><a href="#cb21-36" aria-hidden="true" tabindex="-1"></a>        other_startup <span class="kw">=</span> create(<span class="wa">:startup</span>, <span class="wa">user: </span>founder)</span>
+<span id="cb21-37"><a href="#cb21-37" aria-hidden="true" tabindex="-1"></a>        get mentor_startups_path</span>
+<span id="cb21-38"><a href="#cb21-38" aria-hidden="true" tabindex="-1"></a>        expect(response<span class="at">.body</span>)<span class="at">.not_to</span> <span class="fu">include</span>(other_startup<span class="at">.name</span>)</span>
+<span id="cb21-39"><a href="#cb21-39" aria-hidden="true" tabindex="-1"></a>      <span class="cf">end</span></span>
+<span id="cb21-40"><a href="#cb21-40" aria-hidden="true" tabindex="-1"></a>    <span class="cf">end</span></span>
+<span id="cb21-41"><a href="#cb21-41" aria-hidden="true" tabindex="-1"></a>  <span class="cf">end</span></span>
+<span id="cb21-42"><a href="#cb21-42" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-43"><a href="#cb21-43" aria-hidden="true" tabindex="-1"></a>  describe <span class="st">&quot;GET /mentor/startups/:id&quot;</span> <span class="cf">do</span></span>
+<span id="cb21-44"><a href="#cb21-44" aria-hidden="true" tabindex="-1"></a>    context <span class="st">&quot;when authenticated as mentor&quot;</span> <span class="cf">do</span></span>
+<span id="cb21-45"><a href="#cb21-45" aria-hidden="true" tabindex="-1"></a>      before <span class="kw">{</span> sign_in(mentor) <span class="kw">}</span></span>
+<span id="cb21-46"><a href="#cb21-46" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-47"><a href="#cb21-47" aria-hidden="true" tabindex="-1"></a>      it <span class="st">&quot;returns 200 for a mentored startup&quot;</span> <span class="cf">do</span></span>
+<span id="cb21-48"><a href="#cb21-48" aria-hidden="true" tabindex="-1"></a>        get mentor_startup_path(startup)</span>
+<span id="cb21-49"><a href="#cb21-49" aria-hidden="true" tabindex="-1"></a>        expect(response)<span class="at">.to</span> have_http_status(<span class="wa">:ok</span>)</span>
+<span id="cb21-50"><a href="#cb21-50" aria-hidden="true" tabindex="-1"></a>        expect(response<span class="at">.body</span>)<span class="at">.to</span> <span class="fu">include</span>(startup<span class="at">.name</span>)</span>
+<span id="cb21-51"><a href="#cb21-51" aria-hidden="true" tabindex="-1"></a>      <span class="cf">end</span></span>
+<span id="cb21-52"><a href="#cb21-52" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-53"><a href="#cb21-53" aria-hidden="true" tabindex="-1"></a>      it <span class="st">&quot;returns 404 for startup not assigned to this mentor&quot;</span> <span class="cf">do</span></span>
+<span id="cb21-54"><a href="#cb21-54" aria-hidden="true" tabindex="-1"></a>        other_startup <span class="kw">=</span> create(<span class="wa">:startup</span>, <span class="wa">user: </span>founder)</span>
+<span id="cb21-55"><a href="#cb21-55" aria-hidden="true" tabindex="-1"></a>        get mentor_startup_path(other_startup)</span>
+<span id="cb21-56"><a href="#cb21-56" aria-hidden="true" tabindex="-1"></a>        expect(response)<span class="at">.to</span> have_http_status(<span class="wa">:not_found</span>)</span>
+<span id="cb21-57"><a href="#cb21-57" aria-hidden="true" tabindex="-1"></a>      <span class="cf">end</span></span>
+<span id="cb21-58"><a href="#cb21-58" aria-hidden="true" tabindex="-1"></a>    <span class="cf">end</span></span>
+<span id="cb21-59"><a href="#cb21-59" aria-hidden="true" tabindex="-1"></a>  <span class="cf">end</span></span>
+<span id="cb21-60"><a href="#cb21-60" aria-hidden="true" tabindex="-1"></a><span class="cf">end</span></span></code></pre></div>
+<ul class="task-list">
+<li><label><input type="checkbox" /><strong>Step 2: Run test to confirm
+it fails</strong></label></li>
+</ul>
+<p>Run:
+<code>bundle exec rspec spec/requests/mentor/startups_spec.rb</code>
+Expected: FAIL (routing or uninitialized constant error)</p>
+<ul class="task-list">
+<li><label><input type="checkbox" /><strong>Step 3: Write
+controller</strong></label></li>
+</ul>
+<div class="sourceCode" id="cb22"><pre
+class="sourceCode ruby"><code class="sourceCode ruby"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="co"># app/controllers/mentor/startups_controller.rb</span></span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a><span class="cf">class</span> <span class="dt">Mentor</span><span class="kw">::</span><span class="dt">StartupsController</span> <span class="kw">&lt;</span> <span class="dt">Mentor</span><span class="kw">::</span><span class="dt">BaseController</span></span>
+<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a>  <span class="cf">def</span> index</span>
+<span id="cb22-4"><a href="#cb22-4" aria-hidden="true" tabindex="-1"></a>    <span class="ot">@startups</span> <span class="kw">=</span> <span class="dt">Current</span><span class="at">.session.user.mentored_startups</span></span>
+<span id="cb22-5"><a href="#cb22-5" aria-hidden="true" tabindex="-1"></a>  <span class="cf">end</span></span>
+<span id="cb22-6"><a href="#cb22-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-7"><a href="#cb22-7" aria-hidden="true" tabindex="-1"></a>  <span class="cf">def</span> show</span>
+<span id="cb22-8"><a href="#cb22-8" aria-hidden="true" tabindex="-1"></a>    <span class="ot">@startup</span> <span class="kw">=</span> <span class="dt">Current</span><span class="at">.session.user.mentored_startups.find</span>(params<span class="kw">[</span><span class="wa">:id</span><span class="kw">]</span>)</span>
+<span id="cb22-9"><a href="#cb22-9" aria-hidden="true" tabindex="-1"></a>  <span class="cf">rescue</span> <span class="dt">ActiveRecord</span><span class="kw">::</span><span class="dt">RecordNotFound</span></span>
+<span id="cb22-10"><a href="#cb22-10" aria-hidden="true" tabindex="-1"></a>    head <span class="wa">:not_found</span></span>
+<span id="cb22-11"><a href="#cb22-11" aria-hidden="true" tabindex="-1"></a>  <span class="cf">end</span></span>
+<span id="cb22-12"><a href="#cb22-12" aria-hidden="true" tabindex="-1"></a><span class="cf">end</span></span></code></pre></div>
+<ul class="task-list">
+<li><label><input type="checkbox" /><strong>Step 4: Write
+views</strong></label></li>
+</ul>
+<pre class="erb"><code>&lt;%# app/views/mentor/startups/index.html.erb %&gt;
+&lt;h1&gt;My Startups&lt;/h1&gt;
+&lt;% @startups.each do |startup| %&gt;
+  &lt;p&gt;&lt;%= link_to startup.name, mentor_startup_path(startup) %&gt;&lt;/p&gt;
+&lt;% end %&gt;</code></pre>
+<pre class="erb"><code>&lt;%# app/views/mentor/startups/show.html.erb %&gt;
+&lt;h1&gt;&lt;%= @startup.name %&gt;&lt;/h1&gt;
+&lt;p&gt;&lt;%= link_to &quot;Monthly Updates&quot;, mentor_startup_monthly_updates_path(@startup) %&gt;&lt;/p&gt;</code></pre>
+<ul class="task-list">
+<li><label><input type="checkbox" /><strong>Step 5: Run tests and
+confirm pass</strong></label></li>
+</ul>
+<p>Run:
+<code>bundle exec rspec spec/requests/mentor/startups_spec.rb</code>
+Expected: All green</p>
+<ul class="task-list">
+<li><label><input type="checkbox" /><strong>Step 6:
+Commit</strong></label></li>
+</ul>
+<div class="sourceCode" id="cb25"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> add app/controllers/mentor/startups_controller.rb app/views/mentor/startups/ spec/requests/mentor/startups_spec.rb</span>
+<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> commit <span class="at">-m</span> <span class="st">&quot;feat: add Mentor::StartupsController&quot;</span></span></code></pre></div>
+<hr />
+<h2 id="task-6-mentormonthlyupdatescontroller-views-request-spec">Task
+6: Mentor::MonthlyUpdatesController + views + request spec</h2>
+<p><strong>Files:</strong> - Create:
+<code>app/controllers/mentor/monthly_updates_controller.rb</code> -
+Create: <code>app/views/mentor/monthly_updates/index.html.erb</code> -
+Create: <code>app/views/mentor/monthly_updates/new.html.erb</code> -
+Create: <code>spec/requests/mentor/monthly_updates_spec.rb</code> -
+Create: <code>spec/fixtures/files/transcript.txt</code></p>
+<ul class="task-list">
+<li><label><input type="checkbox" /><strong>Step 1: Create fixture
+file</strong></label></li>
+</ul>
+<p>Create <code>spec/fixtures/files/transcript.txt</code> with any text
+content:</p>
+<pre><code>Monthly update: We hit 100k MRR this month.
+Risks: Churn is rising.
+Hypothesis: Our pricing model needs adjustment.
+Next steps: Review pricing tiers.</code></pre>
+<ul class="task-list">
+<li><label><input type="checkbox" /><strong>Step 2: Write failing
+request spec</strong></label></li>
+</ul>
+<div class="sourceCode" id="cb27"><pre
+class="sourceCode ruby"><code class="sourceCode ruby"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a><span class="co"># spec/requests/mentor/monthly_updates_spec.rb</span></span>
+<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a><span class="fu">require</span> <span class="vs">&#39;rails_helper&#39;</span></span>
+<span id="cb27-3"><a href="#cb27-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-4"><a href="#cb27-4" aria-hidden="true" tabindex="-1"></a><span class="dt">RSpec</span><span class="at">.describe</span> <span class="st">&quot;Mentor::MonthlyUpdates&quot;</span>, <span class="wa">type: :request</span> <span class="cf">do</span></span>
+<span id="cb27-5"><a href="#cb27-5" aria-hidden="true" tabindex="-1"></a>  let(<span class="wa">:mentor</span>) <span class="kw">{</span> create(<span class="wa">:user</span>, <span class="wa">:mentor</span>) <span class="kw">}</span></span>
+<span id="cb27-6"><a href="#cb27-6" aria-hidden="true" tabindex="-1"></a>  let(<span class="wa">:founder</span>) <span class="kw">{</span> create(<span class="wa">:user</span>) <span class="kw">}</span></span>
+<span id="cb27-7"><a href="#cb27-7" aria-hidden="true" tabindex="-1"></a>  let!(<span class="wa">:startup</span>) <span class="kw">{</span> create(<span class="wa">:startup</span>, <span class="wa">user: </span>founder, <span class="wa">mentor: </span>mentor) <span class="kw">}</span></span>
+<span id="cb27-8"><a href="#cb27-8" aria-hidden="true" tabindex="-1"></a>  let!(<span class="wa">:monthly_update</span>) <span class="kw">{</span> create(<span class="wa">:monthly_update</span>, <span class="wa">startup: </span>startup) <span class="kw">}</span></span>
+<span id="cb27-9"><a href="#cb27-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-10"><a href="#cb27-10" aria-hidden="true" tabindex="-1"></a>  describe <span class="st">&quot;GET /mentor/startups/:startup_id/monthly_updates&quot;</span> <span class="cf">do</span></span>
+<span id="cb27-11"><a href="#cb27-11" aria-hidden="true" tabindex="-1"></a>    context <span class="st">&quot;when unauthenticated&quot;</span> <span class="cf">do</span></span>
+<span id="cb27-12"><a href="#cb27-12" aria-hidden="true" tabindex="-1"></a>      it <span class="st">&quot;redirects to sign in&quot;</span> <span class="cf">do</span></span>
+<span id="cb27-13"><a href="#cb27-13" aria-hidden="true" tabindex="-1"></a>        get mentor_startup_monthly_updates_path(startup)</span>
+<span id="cb27-14"><a href="#cb27-14" aria-hidden="true" tabindex="-1"></a>        expect(response)<span class="at">.to</span> redirect_to(new_session_path)</span>
+<span id="cb27-15"><a href="#cb27-15" aria-hidden="true" tabindex="-1"></a>      <span class="cf">end</span></span>
+<span id="cb27-16"><a href="#cb27-16" aria-hidden="true" tabindex="-1"></a>    <span class="cf">end</span></span>
+<span id="cb27-17"><a href="#cb27-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-18"><a href="#cb27-18" aria-hidden="true" tabindex="-1"></a>    context <span class="st">&quot;when authenticated as mentor&quot;</span> <span class="cf">do</span></span>
+<span id="cb27-19"><a href="#cb27-19" aria-hidden="true" tabindex="-1"></a>      before <span class="kw">{</span> sign_in(mentor) <span class="kw">}</span></span>
+<span id="cb27-20"><a href="#cb27-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-21"><a href="#cb27-21" aria-hidden="true" tabindex="-1"></a>      it <span class="st">&quot;returns 200 and includes monthly update status&quot;</span> <span class="cf">do</span></span>
+<span id="cb27-22"><a href="#cb27-22" aria-hidden="true" tabindex="-1"></a>        get mentor_startup_monthly_updates_path(startup)</span>
+<span id="cb27-23"><a href="#cb27-23" aria-hidden="true" tabindex="-1"></a>        expect(response)<span class="at">.to</span> have_http_status(<span class="wa">:ok</span>)</span>
+<span id="cb27-24"><a href="#cb27-24" aria-hidden="true" tabindex="-1"></a>        expect(response<span class="at">.body</span>)<span class="at">.to</span> <span class="fu">include</span>(monthly_update<span class="at">.status</span>)</span>
+<span id="cb27-25"><a href="#cb27-25" aria-hidden="true" tabindex="-1"></a>      <span class="cf">end</span></span>
+<span id="cb27-26"><a href="#cb27-26" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-27"><a href="#cb27-27" aria-hidden="true" tabindex="-1"></a>      it <span class="st">&quot;returns 404 for startup not assigned to this mentor&quot;</span> <span class="cf">do</span></span>
+<span id="cb27-28"><a href="#cb27-28" aria-hidden="true" tabindex="-1"></a>        other_startup <span class="kw">=</span> create(<span class="wa">:startup</span>, <span class="wa">user: </span>founder)</span>
+<span id="cb27-29"><a href="#cb27-29" aria-hidden="true" tabindex="-1"></a>        get mentor_startup_monthly_updates_path(other_startup)</span>
+<span id="cb27-30"><a href="#cb27-30" aria-hidden="true" tabindex="-1"></a>        expect(response)<span class="at">.to</span> have_http_status(<span class="wa">:not_found</span>)</span>
+<span id="cb27-31"><a href="#cb27-31" aria-hidden="true" tabindex="-1"></a>      <span class="cf">end</span></span>
+<span id="cb27-32"><a href="#cb27-32" aria-hidden="true" tabindex="-1"></a>    <span class="cf">end</span></span>
+<span id="cb27-33"><a href="#cb27-33" aria-hidden="true" tabindex="-1"></a>  <span class="cf">end</span></span>
+<span id="cb27-34"><a href="#cb27-34" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-35"><a href="#cb27-35" aria-hidden="true" tabindex="-1"></a>  describe <span class="st">&quot;GET /mentor/startups/:startup_id/monthly_updates/new&quot;</span> <span class="cf">do</span></span>
+<span id="cb27-36"><a href="#cb27-36" aria-hidden="true" tabindex="-1"></a>    context <span class="st">&quot;when authenticated as mentor&quot;</span> <span class="cf">do</span></span>
+<span id="cb27-37"><a href="#cb27-37" aria-hidden="true" tabindex="-1"></a>      before <span class="kw">{</span> sign_in(mentor) <span class="kw">}</span></span>
+<span id="cb27-38"><a href="#cb27-38" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-39"><a href="#cb27-39" aria-hidden="true" tabindex="-1"></a>      it <span class="st">&quot;returns 200&quot;</span> <span class="cf">do</span></span>
+<span id="cb27-40"><a href="#cb27-40" aria-hidden="true" tabindex="-1"></a>        get new_mentor_startup_monthly_update_path(startup)</span>
+<span id="cb27-41"><a href="#cb27-41" aria-hidden="true" tabindex="-1"></a>        expect(response)<span class="at">.to</span> have_http_status(<span class="wa">:ok</span>)</span>
+<span id="cb27-42"><a href="#cb27-42" aria-hidden="true" tabindex="-1"></a>      <span class="cf">end</span></span>
+<span id="cb27-43"><a href="#cb27-43" aria-hidden="true" tabindex="-1"></a>    <span class="cf">end</span></span>
+<span id="cb27-44"><a href="#cb27-44" aria-hidden="true" tabindex="-1"></a>  <span class="cf">end</span></span>
+<span id="cb27-45"><a href="#cb27-45" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-46"><a href="#cb27-46" aria-hidden="true" tabindex="-1"></a>  describe <span class="st">&quot;POST /mentor/startups/:startup_id/monthly_updates&quot;</span> <span class="cf">do</span></span>
+<span id="cb27-47"><a href="#cb27-47" aria-hidden="true" tabindex="-1"></a>    context <span class="st">&quot;when authenticated as mentor&quot;</span> <span class="cf">do</span></span>
+<span id="cb27-48"><a href="#cb27-48" aria-hidden="true" tabindex="-1"></a>      before <span class="kw">{</span> sign_in(mentor) <span class="kw">}</span></span>
+<span id="cb27-49"><a href="#cb27-49" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-50"><a href="#cb27-50" aria-hidden="true" tabindex="-1"></a>      let(<span class="wa">:txt_file</span>) <span class="kw">{</span> fixture_file_upload(<span class="st">&quot;transcript.txt&quot;</span>, <span class="st">&quot;text/plain&quot;</span>) <span class="kw">}</span></span>
+<span id="cb27-51"><a href="#cb27-51" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-52"><a href="#cb27-52" aria-hidden="true" tabindex="-1"></a>      it <span class="st">&quot;creates a monthly update and enqueues the workflow job&quot;</span> <span class="cf">do</span></span>
+<span id="cb27-53"><a href="#cb27-53" aria-hidden="true" tabindex="-1"></a>        expect <span class="kw">{</span></span>
+<span id="cb27-54"><a href="#cb27-54" aria-hidden="true" tabindex="-1"></a>          post mentor_startup_monthly_updates_path(startup),</span>
+<span id="cb27-55"><a href="#cb27-55" aria-hidden="true" tabindex="-1"></a>               <span class="wa">params: </span><span class="kw">{</span> <span class="wa">transcript_file: </span>txt_file <span class="kw">}</span></span>
+<span id="cb27-56"><a href="#cb27-56" aria-hidden="true" tabindex="-1"></a>        <span class="kw">}</span><span class="at">.to</span> have_enqueued_job(<span class="dt">Workflows</span><span class="kw">::</span><span class="dt">MonthlyUpdateSummarizationWorkflowJob</span>)</span>
+<span id="cb27-57"><a href="#cb27-57" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-58"><a href="#cb27-58" aria-hidden="true" tabindex="-1"></a>        new_update <span class="kw">=</span> startup<span class="at">.monthly_updates.last</span></span>
+<span id="cb27-59"><a href="#cb27-59" aria-hidden="true" tabindex="-1"></a>        expect(new_update<span class="at">.raw_transcript_text</span>)<span class="at">.to</span> be_present</span>
+<span id="cb27-60"><a href="#cb27-60" aria-hidden="true" tabindex="-1"></a>        expect(response)<span class="at">.to</span> redirect_to(mentor_startup_monthly_updates_path(startup))</span>
+<span id="cb27-61"><a href="#cb27-61" aria-hidden="true" tabindex="-1"></a>      <span class="cf">end</span></span>
+<span id="cb27-62"><a href="#cb27-62" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-63"><a href="#cb27-63" aria-hidden="true" tabindex="-1"></a>      it <span class="st">&quot;returns unprocessable_entity when no file is provided&quot;</span> <span class="cf">do</span></span>
+<span id="cb27-64"><a href="#cb27-64" aria-hidden="true" tabindex="-1"></a>        post mentor_startup_monthly_updates_path(startup), <span class="wa">params: </span><span class="kw">{}</span></span>
+<span id="cb27-65"><a href="#cb27-65" aria-hidden="true" tabindex="-1"></a>        expect(response)<span class="at">.to</span> have_http_status(<span class="wa">:unprocessable_entity</span>)</span>
+<span id="cb27-66"><a href="#cb27-66" aria-hidden="true" tabindex="-1"></a>      <span class="cf">end</span></span>
+<span id="cb27-67"><a href="#cb27-67" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-68"><a href="#cb27-68" aria-hidden="true" tabindex="-1"></a>      it <span class="st">&quot;returns unprocessable_entity for file over 5MB&quot;</span> <span class="cf">do</span></span>
+<span id="cb27-69"><a href="#cb27-69" aria-hidden="true" tabindex="-1"></a>        large_content <span class="kw">=</span> <span class="st">&quot;x&quot;</span> <span class="kw">*</span> (<span class="dv">5</span><span class="at">.megabytes</span> <span class="kw">+</span> <span class="dv">1</span>)</span>
+<span id="cb27-70"><a href="#cb27-70" aria-hidden="true" tabindex="-1"></a>        large_file <span class="kw">=</span> <span class="dt">Rack</span><span class="kw">::</span><span class="dt">Test</span><span class="kw">::</span><span class="dt">UploadedFile</span><span class="at">.new</span>(</span>
+<span id="cb27-71"><a href="#cb27-71" aria-hidden="true" tabindex="-1"></a>          <span class="dt">StringIO</span><span class="at">.new</span>(large_content), <span class="st">&quot;text/plain&quot;</span>, <span class="wa">original_filename: </span><span class="st">&quot;large.txt&quot;</span></span>
+<span id="cb27-72"><a href="#cb27-72" aria-hidden="true" tabindex="-1"></a>        )</span>
+<span id="cb27-73"><a href="#cb27-73" aria-hidden="true" tabindex="-1"></a>        post mentor_startup_monthly_updates_path(startup),</span>
+<span id="cb27-74"><a href="#cb27-74" aria-hidden="true" tabindex="-1"></a>             <span class="wa">params: </span><span class="kw">{</span> <span class="wa">transcript_file: </span>large_file <span class="kw">}</span></span>
+<span id="cb27-75"><a href="#cb27-75" aria-hidden="true" tabindex="-1"></a>        expect(response)<span class="at">.to</span> have_http_status(<span class="wa">:unprocessable_entity</span>)</span>
+<span id="cb27-76"><a href="#cb27-76" aria-hidden="true" tabindex="-1"></a>      <span class="cf">end</span></span>
+<span id="cb27-77"><a href="#cb27-77" aria-hidden="true" tabindex="-1"></a>    <span class="cf">end</span></span>
+<span id="cb27-78"><a href="#cb27-78" aria-hidden="true" tabindex="-1"></a>  <span class="cf">end</span></span>
+<span id="cb27-79"><a href="#cb27-79" aria-hidden="true" tabindex="-1"></a><span class="cf">end</span></span></code></pre></div>
+<ul class="task-list">
+<li><label><input type="checkbox" /><strong>Step 3: Run test to confirm
+it fails</strong></label></li>
+</ul>
+<p>Run:
+<code>bundle exec rspec spec/requests/mentor/monthly_updates_spec.rb</code>
+Expected: FAIL</p>
+<ul class="task-list">
+<li><label><input type="checkbox" /><strong>Step 4: Write
+controller</strong></label></li>
+</ul>
+<div class="sourceCode" id="cb28"><pre
+class="sourceCode ruby"><code class="sourceCode ruby"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a><span class="co"># app/controllers/mentor/monthly_updates_controller.rb</span></span>
+<span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a><span class="cf">class</span> <span class="dt">Mentor</span><span class="kw">::</span><span class="dt">MonthlyUpdatesController</span> <span class="kw">&lt;</span> <span class="dt">Mentor</span><span class="kw">::</span><span class="dt">BaseController</span></span>
+<span id="cb28-3"><a href="#cb28-3" aria-hidden="true" tabindex="-1"></a>  before_action <span class="wa">:set_startup</span></span>
+<span id="cb28-4"><a href="#cb28-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb28-5"><a href="#cb28-5" aria-hidden="true" tabindex="-1"></a>  <span class="cf">def</span> index</span>
+<span id="cb28-6"><a href="#cb28-6" aria-hidden="true" tabindex="-1"></a>    <span class="ot">@monthly_updates</span> <span class="kw">=</span> <span class="ot">@startup</span><span class="at">.monthly_updates.order</span>(<span class="wa">created_at: :desc</span>)</span>
+<span id="cb28-7"><a href="#cb28-7" aria-hidden="true" tabindex="-1"></a>  <span class="cf">end</span></span>
+<span id="cb28-8"><a href="#cb28-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb28-9"><a href="#cb28-9" aria-hidden="true" tabindex="-1"></a>  <span class="cf">def</span> new</span>
+<span id="cb28-10"><a href="#cb28-10" aria-hidden="true" tabindex="-1"></a>    <span class="ot">@monthly_update</span> <span class="kw">=</span> <span class="dt">MonthlyUpdate</span><span class="at">.new</span></span>
+<span id="cb28-11"><a href="#cb28-11" aria-hidden="true" tabindex="-1"></a>  <span class="cf">end</span></span>
+<span id="cb28-12"><a href="#cb28-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb28-13"><a href="#cb28-13" aria-hidden="true" tabindex="-1"></a>  <span class="cf">def</span> create</span>
+<span id="cb28-14"><a href="#cb28-14" aria-hidden="true" tabindex="-1"></a>    file <span class="kw">=</span> params<span class="kw">[</span><span class="wa">:transcript_file</span><span class="kw">]</span></span>
+<span id="cb28-15"><a href="#cb28-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb28-16"><a href="#cb28-16" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> file<span class="at">.nil?</span></span>
+<span id="cb28-17"><a href="#cb28-17" aria-hidden="true" tabindex="-1"></a>      <span class="ot">@monthly_update</span> <span class="kw">=</span> <span class="dt">MonthlyUpdate</span><span class="at">.new</span></span>
+<span id="cb28-18"><a href="#cb28-18" aria-hidden="true" tabindex="-1"></a>      <span class="cf">return</span> render <span class="wa">:new</span>, <span class="wa">status: :unprocessable_entity</span></span>
+<span id="cb28-19"><a href="#cb28-19" aria-hidden="true" tabindex="-1"></a>    <span class="cf">end</span></span>
+<span id="cb28-20"><a href="#cb28-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb28-21"><a href="#cb28-21" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> file<span class="at">.size</span> <span class="kw">&gt;</span> <span class="dv">5</span><span class="at">.megabytes</span></span>
+<span id="cb28-22"><a href="#cb28-22" aria-hidden="true" tabindex="-1"></a>      <span class="ot">@monthly_update</span> <span class="kw">=</span> <span class="dt">MonthlyUpdate</span><span class="at">.new</span></span>
+<span id="cb28-23"><a href="#cb28-23" aria-hidden="true" tabindex="-1"></a>      <span class="cf">return</span> render <span class="wa">:new</span>, <span class="wa">status: :unprocessable_entity</span></span>
+<span id="cb28-24"><a href="#cb28-24" aria-hidden="true" tabindex="-1"></a>    <span class="cf">end</span></span>
+<span id="cb28-25"><a href="#cb28-25" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb28-26"><a href="#cb28-26" aria-hidden="true" tabindex="-1"></a>    <span class="ot">@monthly_update</span> <span class="kw">=</span> <span class="ot">@startup</span><span class="at">.monthly_updates.create!</span>(<span class="wa">raw_transcript_text: </span>file<span class="at">.read</span>)</span>
+<span id="cb28-27"><a href="#cb28-27" aria-hidden="true" tabindex="-1"></a>    <span class="dt">Workflows</span><span class="kw">::</span><span class="dt">MonthlyUpdateSummarizationWorkflowJob</span><span class="at">.perform_later</span>(<span class="ot">@monthly_update</span><span class="at">.id</span>)</span>
+<span id="cb28-28"><a href="#cb28-28" aria-hidden="true" tabindex="-1"></a>    redirect_to mentor_startup_monthly_updates_path(<span class="ot">@startup</span>)</span>
+<span id="cb28-29"><a href="#cb28-29" aria-hidden="true" tabindex="-1"></a>  <span class="cf">end</span></span>
+<span id="cb28-30"><a href="#cb28-30" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb28-31"><a href="#cb28-31" aria-hidden="true" tabindex="-1"></a>  <span class="at">private</span></span>
+<span id="cb28-32"><a href="#cb28-32" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb28-33"><a href="#cb28-33" aria-hidden="true" tabindex="-1"></a>  <span class="cf">def</span> set_startup</span>
+<span id="cb28-34"><a href="#cb28-34" aria-hidden="true" tabindex="-1"></a>    <span class="ot">@startup</span> <span class="kw">=</span> <span class="dt">Current</span><span class="at">.session.user.mentored_startups.find</span>(params<span class="kw">[</span><span class="wa">:startup_id</span><span class="kw">]</span>)</span>
+<span id="cb28-35"><a href="#cb28-35" aria-hidden="true" tabindex="-1"></a>  <span class="cf">rescue</span> <span class="dt">ActiveRecord</span><span class="kw">::</span><span class="dt">RecordNotFound</span></span>
+<span id="cb28-36"><a href="#cb28-36" aria-hidden="true" tabindex="-1"></a>    head <span class="wa">:not_found</span></span>
+<span id="cb28-37"><a href="#cb28-37" aria-hidden="true" tabindex="-1"></a>  <span class="cf">end</span></span>
+<span id="cb28-38"><a href="#cb28-38" aria-hidden="true" tabindex="-1"></a><span class="cf">end</span></span></code></pre></div>
+<ul class="task-list">
+<li><label><input type="checkbox" /><strong>Step 5: Write
+views</strong></label></li>
+</ul>
+<pre class="erb"><code>&lt;%# app/views/mentor/monthly_updates/index.html.erb %&gt;
+&lt;h1&gt;Monthly Updates — &lt;%= @startup.name %&gt;&lt;/h1&gt;
+&lt;p&gt;&lt;%= link_to &quot;Add Update&quot;, new_mentor_startup_monthly_update_path(@startup) %&gt;&lt;/p&gt;
+&lt;% @monthly_updates.each do |update| %&gt;
+  &lt;div&gt;
+    &lt;p&gt;Status: &lt;%= update.status %&gt;&lt;/p&gt;
+    &lt;p&gt;Submitted: &lt;%= update.created_at.strftime(&quot;%B %d, %Y&quot;) %&gt;&lt;/p&gt;
+    &lt;% if update.ai_summary.present? %&gt;
+      &lt;p&gt;Summary: &lt;%= update.ai_summary %&gt;&lt;/p&gt;
+    &lt;% end %&gt;
+  &lt;/div&gt;
+&lt;% end %&gt;</code></pre>
+<pre class="erb"><code>&lt;%# app/views/mentor/monthly_updates/new.html.erb %&gt;
+&lt;h1&gt;New Monthly Update — &lt;%= @startup.name %&gt;&lt;/h1&gt;
+&lt;%= form_with url: mentor_startup_monthly_updates_path(@startup), multipart: true do |f| %&gt;
+  &lt;p&gt;
+    &lt;%= label_tag :transcript_file, &quot;Upload transcript (.txt, max 5MB)&quot; %&gt;
+    &lt;%= file_field_tag :transcript_file, accept: &quot;.txt&quot; %&gt;
+  &lt;/p&gt;
+  &lt;%= f.submit &quot;Upload&quot; %&gt;
+&lt;% end %&gt;</code></pre>
+<ul class="task-list">
+<li><label><input type="checkbox" /><strong>Step 6: Run tests and
+confirm pass</strong></label></li>
+</ul>
+<p>Run:
+<code>bundle exec rspec spec/requests/mentor/monthly_updates_spec.rb</code>
+Expected: All green</p>
+<ul class="task-list">
+<li><label><input type="checkbox" /><strong>Step 7:
+Commit</strong></label></li>
+</ul>
+<div class="sourceCode" id="cb31"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> add app/controllers/mentor/monthly_updates_controller.rb <span class="dt">\</span></span>
+<span id="cb31-2"><a href="#cb31-2" aria-hidden="true" tabindex="-1"></a>        app/views/mentor/monthly_updates/ <span class="dt">\</span></span>
+<span id="cb31-3"><a href="#cb31-3" aria-hidden="true" tabindex="-1"></a>        spec/requests/mentor/monthly_updates_spec.rb <span class="dt">\</span></span>
+<span id="cb31-4"><a href="#cb31-4" aria-hidden="true" tabindex="-1"></a>        spec/fixtures/files/transcript.txt</span>
+<span id="cb31-5"><a href="#cb31-5" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> commit <span class="at">-m</span> <span class="st">&quot;feat: add Mentor::MonthlyUpdatesController&quot;</span></span></code></pre></div>
+<hr />
+<h2 id="task-7-suggestmentor-tool">Task 7: SuggestMentor tool</h2>
+<p><strong>Files:</strong> - Create:
+<code>app/tools/suggest_mentor.rb</code> - Create:
+<code>spec/tools/suggest_mentor_spec.rb</code></p>
+<ul class="task-list">
+<li><label><input type="checkbox" /><strong>Step 1: Write failing
+spec</strong></label></li>
+</ul>
+<div class="sourceCode" id="cb32"><pre
+class="sourceCode ruby"><code class="sourceCode ruby"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a><span class="co"># spec/tools/suggest_mentor_spec.rb</span></span>
+<span id="cb32-2"><a href="#cb32-2" aria-hidden="true" tabindex="-1"></a><span class="fu">require</span> <span class="vs">&#39;rails_helper&#39;</span></span>
+<span id="cb32-3"><a href="#cb32-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb32-4"><a href="#cb32-4" aria-hidden="true" tabindex="-1"></a><span class="dt">RSpec</span><span class="at">.describe</span> <span class="dt">SuggestMentor</span> <span class="cf">do</span></span>
+<span id="cb32-5"><a href="#cb32-5" aria-hidden="true" tabindex="-1"></a>  let(<span class="wa">:mentor</span>) <span class="kw">{</span> create(<span class="wa">:user</span>, <span class="wa">:mentor</span>) <span class="kw">}</span></span>
+<span id="cb32-6"><a href="#cb32-6" aria-hidden="true" tabindex="-1"></a>  let(<span class="wa">:monthly_update</span>) <span class="kw">{</span> create(<span class="wa">:monthly_update</span>) <span class="kw">}</span></span>
+<span id="cb32-7"><a href="#cb32-7" aria-hidden="true" tabindex="-1"></a>  let(<span class="wa">:tool</span>) <span class="kw">{</span> described_class<span class="at">.new</span>(<span class="wa">monthly_update: </span>monthly_update) <span class="kw">}</span></span>
+<span id="cb32-8"><a href="#cb32-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb32-9"><a href="#cb32-9" aria-hidden="true" tabindex="-1"></a>  describe <span class="st">&quot;#execute&quot;</span> <span class="cf">do</span></span>
+<span id="cb32-10"><a href="#cb32-10" aria-hidden="true" tabindex="-1"></a>    it <span class="st">&quot;creates a MentorSuggestion with all fields&quot;</span> <span class="cf">do</span></span>
+<span id="cb32-11"><a href="#cb32-11" aria-hidden="true" tabindex="-1"></a>      expect <span class="kw">{</span></span>
+<span id="cb32-12"><a href="#cb32-12" aria-hidden="true" tabindex="-1"></a>        tool<span class="at">.execute</span>(</span>
+<span id="cb32-13"><a href="#cb32-13" aria-hidden="true" tabindex="-1"></a>          <span class="wa">mentor_id: </span>mentor<span class="at">.id</span>,</span>
+<span id="cb32-14"><a href="#cb32-14" aria-hidden="true" tabindex="-1"></a>          <span class="wa">hypothesis: </span><span class="st">&quot;Our pricing model needs to change&quot;</span>,</span>
+<span id="cb32-15"><a href="#cb32-15" aria-hidden="true" tabindex="-1"></a>          <span class="wa">explanation: </span><span class="st">&quot;This mentor has SaaS pricing expertise&quot;</span>,</span>
+<span id="cb32-16"><a href="#cb32-16" aria-hidden="true" tabindex="-1"></a>          <span class="wa">score: </span><span class="dv">85</span></span>
+<span id="cb32-17"><a href="#cb32-17" aria-hidden="true" tabindex="-1"></a>        )</span>
+<span id="cb32-18"><a href="#cb32-18" aria-hidden="true" tabindex="-1"></a>      <span class="kw">}</span><span class="at">.to</span> change(<span class="dt">MentorSuggestion</span>, <span class="wa">:count</span>)<span class="at">.by</span>(<span class="dv">1</span>)</span>
+<span id="cb32-19"><a href="#cb32-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb32-20"><a href="#cb32-20" aria-hidden="true" tabindex="-1"></a>      suggestion <span class="kw">=</span> <span class="dt">MentorSuggestion</span><span class="at">.last</span></span>
+<span id="cb32-21"><a href="#cb32-21" aria-hidden="true" tabindex="-1"></a>      expect(suggestion<span class="at">.mentor</span>)<span class="at">.to</span> eq(mentor)</span>
+<span id="cb32-22"><a href="#cb32-22" aria-hidden="true" tabindex="-1"></a>      expect(suggestion<span class="at">.monthly_update</span>)<span class="at">.to</span> eq(monthly_update)</span>
+<span id="cb32-23"><a href="#cb32-23" aria-hidden="true" tabindex="-1"></a>      expect(suggestion<span class="at">.hypotheses</span>)<span class="at">.to</span> eq(<span class="st">&quot;Our pricing model needs to change&quot;</span>)</span>
+<span id="cb32-24"><a href="#cb32-24" aria-hidden="true" tabindex="-1"></a>      expect(suggestion<span class="at">.explanation</span>)<span class="at">.to</span> eq(<span class="st">&quot;This mentor has SaaS pricing expertise&quot;</span>)</span>
+<span id="cb32-25"><a href="#cb32-25" aria-hidden="true" tabindex="-1"></a>      expect(suggestion<span class="at">.score</span>)<span class="at">.to</span> eq(<span class="dv">85</span>)</span>
+<span id="cb32-26"><a href="#cb32-26" aria-hidden="true" tabindex="-1"></a>    <span class="cf">end</span></span>
+<span id="cb32-27"><a href="#cb32-27" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb32-28"><a href="#cb32-28" aria-hidden="true" tabindex="-1"></a>    it <span class="st">&quot;raises ActiveRecord::RecordNotFound for an unknown mentor_id&quot;</span> <span class="cf">do</span></span>
+<span id="cb32-29"><a href="#cb32-29" aria-hidden="true" tabindex="-1"></a>      expect <span class="kw">{</span></span>
+<span id="cb32-30"><a href="#cb32-30" aria-hidden="true" tabindex="-1"></a>        tool<span class="at">.execute</span>(<span class="wa">mentor_id: </span><span class="dv">0</span>, <span class="wa">hypothesis: </span><span class="st">&quot;h&quot;</span>, <span class="wa">explanation: </span><span class="st">&quot;e&quot;</span>, <span class="wa">score: </span><span class="dv">50</span>)</span>
+<span id="cb32-31"><a href="#cb32-31" aria-hidden="true" tabindex="-1"></a>      <span class="kw">}</span><span class="at">.to</span> raise_error(<span class="dt">ActiveRecord</span><span class="kw">::</span><span class="dt">RecordNotFound</span>)</span>
+<span id="cb32-32"><a href="#cb32-32" aria-hidden="true" tabindex="-1"></a>    <span class="cf">end</span></span>
+<span id="cb32-33"><a href="#cb32-33" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb32-34"><a href="#cb32-34" aria-hidden="true" tabindex="-1"></a>    it <span class="st">&quot;only matches users with the mentor role&quot;</span> <span class="cf">do</span></span>
+<span id="cb32-35"><a href="#cb32-35" aria-hidden="true" tabindex="-1"></a>      founder <span class="kw">=</span> create(<span class="wa">:user</span>)</span>
+<span id="cb32-36"><a href="#cb32-36" aria-hidden="true" tabindex="-1"></a>      expect <span class="kw">{</span></span>
+<span id="cb32-37"><a href="#cb32-37" aria-hidden="true" tabindex="-1"></a>        tool<span class="at">.execute</span>(<span class="wa">mentor_id: </span>founder<span class="at">.id</span>, <span class="wa">hypothesis: </span><span class="st">&quot;h&quot;</span>, <span class="wa">explanation: </span><span class="st">&quot;e&quot;</span>, <span class="wa">score: </span><span class="dv">50</span>)</span>
+<span id="cb32-38"><a href="#cb32-38" aria-hidden="true" tabindex="-1"></a>      <span class="kw">}</span><span class="at">.to</span> raise_error(<span class="dt">ActiveRecord</span><span class="kw">::</span><span class="dt">RecordNotFound</span>)</span>
+<span id="cb32-39"><a href="#cb32-39" aria-hidden="true" tabindex="-1"></a>    <span class="cf">end</span></span>
+<span id="cb32-40"><a href="#cb32-40" aria-hidden="true" tabindex="-1"></a>  <span class="cf">end</span></span>
+<span id="cb32-41"><a href="#cb32-41" aria-hidden="true" tabindex="-1"></a><span class="cf">end</span></span></code></pre></div>
+<ul class="task-list">
+<li><label><input type="checkbox" /><strong>Step 2: Run test to confirm
+it fails</strong></label></li>
+</ul>
+<p>Run: <code>bundle exec rspec spec/tools/suggest_mentor_spec.rb</code>
+Expected: FAIL with “uninitialized constant SuggestMentor”</p>
+<ul class="task-list">
+<li><label><input type="checkbox" /><strong>Step 3: Write
+tool</strong></label></li>
+</ul>
+<div class="sourceCode" id="cb33"><pre
+class="sourceCode ruby"><code class="sourceCode ruby"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a><span class="co"># app/tools/suggest_mentor.rb</span></span>
+<span id="cb33-2"><a href="#cb33-2" aria-hidden="true" tabindex="-1"></a><span class="cf">class</span> <span class="dt">SuggestMentor</span> <span class="kw">&lt;</span> <span class="dt">RubyLLM</span><span class="kw">::</span><span class="dt">Tool</span></span>
+<span id="cb33-3"><a href="#cb33-3" aria-hidden="true" tabindex="-1"></a>  description <span class="st">&quot;Suggest a mentor for a startup hypothesis based on expertise match&quot;</span></span>
+<span id="cb33-4"><a href="#cb33-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-5"><a href="#cb33-5" aria-hidden="true" tabindex="-1"></a>  param <span class="wa">:mentor_id</span>, <span class="wa">type: :integer</span>, <span class="wa">desc: </span><span class="st">&quot;The mentor&#39;s user ID&quot;</span></span>
+<span id="cb33-6"><a href="#cb33-6" aria-hidden="true" tabindex="-1"></a>  param <span class="wa">:hypothesis</span>, <span class="wa">type: :string</span>, <span class="wa">desc: </span><span class="st">&quot;The startup hypothesis being addressed&quot;</span></span>
+<span id="cb33-7"><a href="#cb33-7" aria-hidden="true" tabindex="-1"></a>  param <span class="wa">:explanation</span>, <span class="wa">type: :string</span>, <span class="wa">desc: </span><span class="st">&quot;Why this mentor matches the hypothesis&quot;</span></span>
+<span id="cb33-8"><a href="#cb33-8" aria-hidden="true" tabindex="-1"></a>  param <span class="wa">:score</span>, <span class="wa">type: :integer</span>, <span class="wa">desc: </span><span class="st">&quot;Match score from 0 (no match) to 100 (perfect match)&quot;</span></span>
+<span id="cb33-9"><a href="#cb33-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-10"><a href="#cb33-10" aria-hidden="true" tabindex="-1"></a>  <span class="cf">def</span> initialize(monthly_update:)</span>
+<span id="cb33-11"><a href="#cb33-11" aria-hidden="true" tabindex="-1"></a>    <span class="ot">@monthly_update</span> <span class="kw">=</span> monthly_update</span>
+<span id="cb33-12"><a href="#cb33-12" aria-hidden="true" tabindex="-1"></a>  <span class="cf">end</span></span>
+<span id="cb33-13"><a href="#cb33-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-14"><a href="#cb33-14" aria-hidden="true" tabindex="-1"></a>  <span class="cf">def</span> execute(mentor_id:, hypothesis:, explanation:, score:)</span>
+<span id="cb33-15"><a href="#cb33-15" aria-hidden="true" tabindex="-1"></a>    mentor <span class="kw">=</span> <span class="dt">User</span><span class="at">.mentors.find</span>(mentor_id)</span>
+<span id="cb33-16"><a href="#cb33-16" aria-hidden="true" tabindex="-1"></a>    <span class="ot">@monthly_update</span><span class="at">.mentor_suggestions.create!</span>(</span>
+<span id="cb33-17"><a href="#cb33-17" aria-hidden="true" tabindex="-1"></a>      <span class="wa">mentor: </span>mentor,</span>
+<span id="cb33-18"><a href="#cb33-18" aria-hidden="true" tabindex="-1"></a>      <span class="wa">hypotheses: </span>hypothesis,</span>
+<span id="cb33-19"><a href="#cb33-19" aria-hidden="true" tabindex="-1"></a>      <span class="wa">explanation: </span>explanation,</span>
+<span id="cb33-20"><a href="#cb33-20" aria-hidden="true" tabindex="-1"></a>      <span class="wa">score: </span>score</span>
+<span id="cb33-21"><a href="#cb33-21" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb33-22"><a href="#cb33-22" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;Suggested </span><span class="sc">#{</span>mentor<span class="at">.first_name</span><span class="sc">}</span><span class="st"> </span><span class="sc">#{</span>mentor<span class="at">.last_name</span><span class="sc">}</span><span class="st"> with score </span><span class="sc">#{</span>score<span class="sc">}</span><span class="st">&quot;</span></span>
+<span id="cb33-23"><a href="#cb33-23" aria-hidden="true" tabindex="-1"></a>  <span class="cf">end</span></span>
+<span id="cb33-24"><a href="#cb33-24" aria-hidden="true" tabindex="-1"></a><span class="cf">end</span></span></code></pre></div>
+<ul class="task-list">
+<li><label><input type="checkbox" /><strong>Step 4: Run tests and
+confirm pass</strong></label></li>
+</ul>
+<p>Run: <code>bundle exec rspec spec/tools/suggest_mentor_spec.rb</code>
+Expected: All green</p>
+<ul class="task-list">
+<li><label><input type="checkbox" /><strong>Step 5:
+Commit</strong></label></li>
+</ul>
+<div class="sourceCode" id="cb34"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> add app/tools/suggest_mentor.rb spec/tools/suggest_mentor_spec.rb</span>
+<span id="cb34-2"><a href="#cb34-2" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> commit <span class="at">-m</span> <span class="st">&quot;feat: add SuggestMentor tool&quot;</span></span></code></pre></div>
+<hr />
+<h2 id="task-8-summarizationagent">Task 8: SummarizationAgent</h2>
+<p><strong>Files:</strong> - Create:
+<code>app/agents/summarization_agent.rb</code> - Create:
+<code>spec/agents/summarization_agent_spec.rb</code></p>
+<ul class="task-list">
+<li><label><input type="checkbox" /><strong>Step 1: Write failing
+spec</strong></label></li>
+</ul>
+<div class="sourceCode" id="cb35"><pre
+class="sourceCode ruby"><code class="sourceCode ruby"><span id="cb35-1"><a href="#cb35-1" aria-hidden="true" tabindex="-1"></a><span class="co"># spec/agents/summarization_agent_spec.rb</span></span>
+<span id="cb35-2"><a href="#cb35-2" aria-hidden="true" tabindex="-1"></a><span class="fu">require</span> <span class="vs">&#39;rails_helper&#39;</span></span>
+<span id="cb35-3"><a href="#cb35-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb35-4"><a href="#cb35-4" aria-hidden="true" tabindex="-1"></a><span class="dt">RSpec</span><span class="at">.describe</span> <span class="dt">SummarizationAgent</span> <span class="cf">do</span></span>
+<span id="cb35-5"><a href="#cb35-5" aria-hidden="true" tabindex="-1"></a>  let(<span class="wa">:transcript</span>) <span class="kw">{</span> <span class="st">&quot;We hit 100k MRR. Our pricing hypothesis may be wrong. Key risk: churn.&quot;</span> <span class="kw">}</span></span>
+<span id="cb35-6"><a href="#cb35-6" aria-hidden="true" tabindex="-1"></a>  let(<span class="wa">:agent</span>) <span class="kw">{</span> described_class<span class="at">.new</span>(<span class="wa">transcript: </span>transcript) <span class="kw">}</span></span>
+<span id="cb35-7"><a href="#cb35-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb35-8"><a href="#cb35-8" aria-hidden="true" tabindex="-1"></a>  describe <span class="st">&quot;#run&quot;</span> <span class="cf">do</span></span>
+<span id="cb35-9"><a href="#cb35-9" aria-hidden="true" tabindex="-1"></a>    let(<span class="wa">:parsed_content</span>) <span class="cf">do</span></span>
+<span id="cb35-10"><a href="#cb35-10" aria-hidden="true" tabindex="-1"></a>      <span class="kw">{</span></span>
+<span id="cb35-11"><a href="#cb35-11" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;summary&quot;</span> <span class="kw">=&gt;</span> <span class="st">&quot;Startup reached 100k MRR with pricing concerns&quot;</span>,</span>
+<span id="cb35-12"><a href="#cb35-12" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;risks&quot;</span> <span class="kw">=&gt;</span> <span class="kw">[</span><span class="st">&quot;Churn&quot;</span><span class="kw">]</span>,</span>
+<span id="cb35-13"><a href="#cb35-13" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;requests&quot;</span> <span class="kw">=&gt;</span> <span class="kw">[]</span>,</span>
+<span id="cb35-14"><a href="#cb35-14" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;hypothesys&quot;</span> <span class="kw">=&gt;</span> <span class="kw">[</span><span class="st">&quot;Pricing model needs adjustment&quot;</span><span class="kw">]</span>,</span>
+<span id="cb35-15"><a href="#cb35-15" aria-hidden="true" tabindex="-1"></a>        <span class="st">&quot;next_steps&quot;</span> <span class="kw">=&gt;</span> <span class="kw">[</span><span class="st">&quot;Review pricing tier&quot;</span><span class="kw">]</span></span>
+<span id="cb35-16"><a href="#cb35-16" aria-hidden="true" tabindex="-1"></a>      <span class="kw">}</span></span>
+<span id="cb35-17"><a href="#cb35-17" aria-hidden="true" tabindex="-1"></a>    <span class="cf">end</span></span>
+<span id="cb35-18"><a href="#cb35-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb35-19"><a href="#cb35-19" aria-hidden="true" tabindex="-1"></a>    let(<span class="wa">:mock_response</span>) <span class="kw">{</span> instance_double(<span class="dt">RubyLLM</span><span class="kw">::</span><span class="dt">Message</span>, <span class="wa">content: </span>parsed_content) <span class="kw">}</span></span>
+<span id="cb35-20"><a href="#cb35-20" aria-hidden="true" tabindex="-1"></a>    let(<span class="wa">:mock_chat</span>) <span class="kw">{</span> instance_double(<span class="dt">RubyLLM</span><span class="kw">::</span><span class="dt">Chat</span>) <span class="kw">}</span></span>
+<span id="cb35-21"><a href="#cb35-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb35-22"><a href="#cb35-22" aria-hidden="true" tabindex="-1"></a>    before <span class="cf">do</span></span>
+<span id="cb35-23"><a href="#cb35-23" aria-hidden="true" tabindex="-1"></a>      allow(<span class="dt">RubyLLM</span>)<span class="at">.to</span> receive(<span class="wa">:chat</span>)<span class="at">.and_return</span>(mock_chat)</span>
+<span id="cb35-24"><a href="#cb35-24" aria-hidden="true" tabindex="-1"></a>      allow(mock_chat)<span class="at">.to</span> receive(<span class="wa">:with_schema</span>)<span class="at">.and_return</span>(mock_chat)</span>
+<span id="cb35-25"><a href="#cb35-25" aria-hidden="true" tabindex="-1"></a>      allow(mock_chat)<span class="at">.to</span> receive(<span class="wa">:ask</span>)<span class="at">.and_return</span>(mock_response)</span>
+<span id="cb35-26"><a href="#cb35-26" aria-hidden="true" tabindex="-1"></a>    <span class="cf">end</span></span>
+<span id="cb35-27"><a href="#cb35-27" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb35-28"><a href="#cb35-28" aria-hidden="true" tabindex="-1"></a>    it <span class="st">&quot;returns a hash with all expected keys&quot;</span> <span class="cf">do</span></span>
+<span id="cb35-29"><a href="#cb35-29" aria-hidden="true" tabindex="-1"></a>      result <span class="kw">=</span> agent<span class="at">.run</span></span>
+<span id="cb35-30"><a href="#cb35-30" aria-hidden="true" tabindex="-1"></a>      expect(result<span class="at">.keys</span>)<span class="at">.to</span> match_array(<span class="kw">[</span><span class="wa">:raw_response</span>, <span class="wa">:summary</span>, <span class="wa">:risks</span>, <span class="wa">:requests</span>, <span class="wa">:hypothesys</span>, <span class="wa">:next_steps</span><span class="kw">]</span>)</span>
+<span id="cb35-31"><a href="#cb35-31" aria-hidden="true" tabindex="-1"></a>    <span class="cf">end</span></span>
+<span id="cb35-32"><a href="#cb35-32" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb35-33"><a href="#cb35-33" aria-hidden="true" tabindex="-1"></a>    it <span class="st">&quot;returns the parsed content fields as symbols&quot;</span> <span class="cf">do</span></span>
+<span id="cb35-34"><a href="#cb35-34" aria-hidden="true" tabindex="-1"></a>      result <span class="kw">=</span> agent<span class="at">.run</span></span>
+<span id="cb35-35"><a href="#cb35-35" aria-hidden="true" tabindex="-1"></a>      expect(result<span class="kw">[</span><span class="wa">:summary</span><span class="kw">]</span>)<span class="at">.to</span> eq(<span class="st">&quot;Startup reached 100k MRR with pricing concerns&quot;</span>)</span>
+<span id="cb35-36"><a href="#cb35-36" aria-hidden="true" tabindex="-1"></a>      expect(result<span class="kw">[</span><span class="wa">:risks</span><span class="kw">]</span>)<span class="at">.to</span> eq(<span class="kw">[</span><span class="st">&quot;Churn&quot;</span><span class="kw">]</span>)</span>
+<span id="cb35-37"><a href="#cb35-37" aria-hidden="true" tabindex="-1"></a>      expect(result<span class="kw">[</span><span class="wa">:hypothesys</span><span class="kw">]</span>)<span class="at">.to</span> eq(<span class="kw">[</span><span class="st">&quot;Pricing model needs adjustment&quot;</span><span class="kw">]</span>)</span>
+<span id="cb35-38"><a href="#cb35-38" aria-hidden="true" tabindex="-1"></a>    <span class="cf">end</span></span>
+<span id="cb35-39"><a href="#cb35-39" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb35-40"><a href="#cb35-40" aria-hidden="true" tabindex="-1"></a>    it <span class="st">&quot;passes the SCHEMA constant to with_schema&quot;</span> <span class="cf">do</span></span>
+<span id="cb35-41"><a href="#cb35-41" aria-hidden="true" tabindex="-1"></a>      agent<span class="at">.run</span></span>
+<span id="cb35-42"><a href="#cb35-42" aria-hidden="true" tabindex="-1"></a>      expect(mock_chat)<span class="at">.to</span> have_received(<span class="wa">:with_schema</span>)<span class="at">.with</span>(<span class="dt">SummarizationAgent</span><span class="kw">::</span><span class="cn">SCHEMA</span>)</span>
+<span id="cb35-43"><a href="#cb35-43" aria-hidden="true" tabindex="-1"></a>    <span class="cf">end</span></span>
+<span id="cb35-44"><a href="#cb35-44" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb35-45"><a href="#cb35-45" aria-hidden="true" tabindex="-1"></a>    it <span class="st">&quot;includes the transcript in the ask prompt&quot;</span> <span class="cf">do</span></span>
+<span id="cb35-46"><a href="#cb35-46" aria-hidden="true" tabindex="-1"></a>      agent<span class="at">.run</span></span>
+<span id="cb35-47"><a href="#cb35-47" aria-hidden="true" tabindex="-1"></a>      expect(mock_chat)<span class="at">.to</span> have_received(<span class="wa">:ask</span>)<span class="at">.with</span>(a_string_including(transcript))</span>
+<span id="cb35-48"><a href="#cb35-48" aria-hidden="true" tabindex="-1"></a>    <span class="cf">end</span></span>
+<span id="cb35-49"><a href="#cb35-49" aria-hidden="true" tabindex="-1"></a>  <span class="cf">end</span></span>
+<span id="cb35-50"><a href="#cb35-50" aria-hidden="true" tabindex="-1"></a><span class="cf">end</span></span></code></pre></div>
+<ul class="task-list">
+<li><label><input type="checkbox" /><strong>Step 2: Run test to confirm
+it fails</strong></label></li>
+</ul>
+<p>Run:
+<code>bundle exec rspec spec/agents/summarization_agent_spec.rb</code>
+Expected: FAIL with “uninitialized constant SummarizationAgent”</p>
+<ul class="task-list">
+<li><label><input type="checkbox" /><strong>Step 3: Write
+agent</strong></label></li>
+</ul>
+<div class="sourceCode" id="cb36"><pre
+class="sourceCode ruby"><code class="sourceCode ruby"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a><span class="co"># app/agents/summarization_agent.rb</span></span>
+<span id="cb36-2"><a href="#cb36-2" aria-hidden="true" tabindex="-1"></a><span class="cf">class</span> <span class="dt">SummarizationAgent</span></span>
+<span id="cb36-3"><a href="#cb36-3" aria-hidden="true" tabindex="-1"></a>  <span class="cn">SCHEMA</span> <span class="kw">=</span> <span class="kw">{</span></span>
+<span id="cb36-4"><a href="#cb36-4" aria-hidden="true" tabindex="-1"></a>    <span class="wa">type: </span><span class="st">&quot;object&quot;</span>,</span>
+<span id="cb36-5"><a href="#cb36-5" aria-hidden="true" tabindex="-1"></a>    <span class="wa">properties: </span><span class="kw">{</span></span>
+<span id="cb36-6"><a href="#cb36-6" aria-hidden="true" tabindex="-1"></a>      <span class="wa">summary: </span><span class="kw">{</span> <span class="wa">type: </span><span class="st">&quot;string&quot;</span>, <span class="wa">description: </span><span class="st">&quot;Overall summary of the monthly update&quot;</span> <span class="kw">}</span>,</span>
+<span id="cb36-7"><a href="#cb36-7" aria-hidden="true" tabindex="-1"></a>      <span class="wa">risks: </span><span class="kw">{</span> <span class="wa">type: </span><span class="st">&quot;array&quot;</span>, <span class="wa">items: </span><span class="kw">{</span> <span class="wa">type: </span><span class="st">&quot;string&quot;</span> <span class="kw">}</span>, <span class="wa">description: </span><span class="st">&quot;Identified risks&quot;</span> <span class="kw">}</span>,</span>
+<span id="cb36-8"><a href="#cb36-8" aria-hidden="true" tabindex="-1"></a>      <span class="wa">requests: </span><span class="kw">{</span> <span class="wa">type: </span><span class="st">&quot;array&quot;</span>, <span class="wa">items: </span><span class="kw">{</span> <span class="wa">type: </span><span class="st">&quot;string&quot;</span> <span class="kw">}</span>, <span class="wa">description: </span><span class="st">&quot;Requests from the startup&quot;</span> <span class="kw">}</span>,</span>
+<span id="cb36-9"><a href="#cb36-9" aria-hidden="true" tabindex="-1"></a>      <span class="wa">hypothesys: </span><span class="kw">{</span> <span class="wa">type: </span><span class="st">&quot;array&quot;</span>, <span class="wa">items: </span><span class="kw">{</span> <span class="wa">type: </span><span class="st">&quot;string&quot;</span> <span class="kw">}</span>, <span class="wa">description: </span><span class="st">&quot;Hypotheses identified in the update&quot;</span> <span class="kw">}</span>,</span>
+<span id="cb36-10"><a href="#cb36-10" aria-hidden="true" tabindex="-1"></a>      <span class="wa">next_steps: </span><span class="kw">{</span> <span class="wa">type: </span><span class="st">&quot;array&quot;</span>, <span class="wa">items: </span><span class="kw">{</span> <span class="wa">type: </span><span class="st">&quot;string&quot;</span> <span class="kw">}</span>, <span class="wa">description: </span><span class="st">&quot;Recommended next steps&quot;</span> <span class="kw">}</span></span>
+<span id="cb36-11"><a href="#cb36-11" aria-hidden="true" tabindex="-1"></a>    <span class="kw">}</span>,</span>
+<span id="cb36-12"><a href="#cb36-12" aria-hidden="true" tabindex="-1"></a>    <span class="wa">required: </span><span class="ot">%w[</span><span class="st">summary risks requests hypothesys next_steps</span><span class="ot">]</span>,</span>
+<span id="cb36-13"><a href="#cb36-13" aria-hidden="true" tabindex="-1"></a>    <span class="wa">additionalProperties: </span><span class="dv">false</span></span>
+<span id="cb36-14"><a href="#cb36-14" aria-hidden="true" tabindex="-1"></a>  <span class="kw">}</span><span class="at">.freeze</span></span>
+<span id="cb36-15"><a href="#cb36-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb36-16"><a href="#cb36-16" aria-hidden="true" tabindex="-1"></a>  <span class="cf">def</span> initialize(transcript:)</span>
+<span id="cb36-17"><a href="#cb36-17" aria-hidden="true" tabindex="-1"></a>    <span class="ot">@transcript</span> <span class="kw">=</span> transcript</span>
+<span id="cb36-18"><a href="#cb36-18" aria-hidden="true" tabindex="-1"></a>  <span class="cf">end</span></span>
+<span id="cb36-19"><a href="#cb36-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb36-20"><a href="#cb36-20" aria-hidden="true" tabindex="-1"></a>  <span class="cf">def</span> run</span>
+<span id="cb36-21"><a href="#cb36-21" aria-hidden="true" tabindex="-1"></a>    chat <span class="kw">=</span> <span class="dt">RubyLLM</span><span class="at">.chat</span></span>
+<span id="cb36-22"><a href="#cb36-22" aria-hidden="true" tabindex="-1"></a>    response <span class="kw">=</span> chat<span class="at">.with_schema</span>(<span class="cn">SCHEMA</span>)<span class="at">.ask</span>(prompt)</span>
+<span id="cb36-23"><a href="#cb36-23" aria-hidden="true" tabindex="-1"></a>    content <span class="kw">=</span> response<span class="at">.content</span></span>
+<span id="cb36-24"><a href="#cb36-24" aria-hidden="true" tabindex="-1"></a>    <span class="kw">{</span></span>
+<span id="cb36-25"><a href="#cb36-25" aria-hidden="true" tabindex="-1"></a>      <span class="wa">raw_response: </span>content<span class="at">.to_json</span>,</span>
+<span id="cb36-26"><a href="#cb36-26" aria-hidden="true" tabindex="-1"></a>      <span class="wa">summary: </span>content<span class="kw">[</span><span class="st">&quot;summary&quot;</span><span class="kw">]</span>,</span>
+<span id="cb36-27"><a href="#cb36-27" aria-hidden="true" tabindex="-1"></a>      <span class="wa">risks: </span>content<span class="kw">[</span><span class="st">&quot;risks&quot;</span><span class="kw">]</span>,</span>
+<span id="cb36-28"><a href="#cb36-28" aria-hidden="true" tabindex="-1"></a>      <span class="wa">requests: </span>content<span class="kw">[</span><span class="st">&quot;requests&quot;</span><span class="kw">]</span>,</span>
+<span id="cb36-29"><a href="#cb36-29" aria-hidden="true" tabindex="-1"></a>      <span class="wa">hypothesys: </span>content<span class="kw">[</span><span class="st">&quot;hypothesys&quot;</span><span class="kw">]</span>,</span>
+<span id="cb36-30"><a href="#cb36-30" aria-hidden="true" tabindex="-1"></a>      <span class="wa">next_steps: </span>content<span class="kw">[</span><span class="st">&quot;next_steps&quot;</span><span class="kw">]</span></span>
+<span id="cb36-31"><a href="#cb36-31" aria-hidden="true" tabindex="-1"></a>    <span class="kw">}</span></span>
+<span id="cb36-32"><a href="#cb36-32" aria-hidden="true" tabindex="-1"></a>  <span class="cf">end</span></span>
+<span id="cb36-33"><a href="#cb36-33" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb36-34"><a href="#cb36-34" aria-hidden="true" tabindex="-1"></a>  <span class="at">private</span></span>
+<span id="cb36-35"><a href="#cb36-35" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb36-36"><a href="#cb36-36" aria-hidden="true" tabindex="-1"></a>  <span class="cf">def</span> prompt</span>
+<span id="cb36-37"><a href="#cb36-37" aria-hidden="true" tabindex="-1"></a><span class="kw">    &lt;&lt;~</span><span class="cf">PROMPT</span></span>
+<span id="cb36-38"><a href="#cb36-38" aria-hidden="true" tabindex="-1"></a><span class="do">      Analyze the following monthly startup update transcript and extract structured information.</span></span>
+<span id="cb36-39"><a href="#cb36-39" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb36-40"><a href="#cb36-40" aria-hidden="true" tabindex="-1"></a><span class="do">      Transcript:</span></span>
+<span id="cb36-41"><a href="#cb36-41" aria-hidden="true" tabindex="-1"></a><span class="do">      </span><span class="sc">#{</span><span class="ot">@transcript</span><span class="sc">}</span></span>
+<span id="cb36-42"><a href="#cb36-42" aria-hidden="true" tabindex="-1"></a><span class="do">    </span><span class="cf">PROMPT</span></span>
+<span id="cb36-43"><a href="#cb36-43" aria-hidden="true" tabindex="-1"></a>  <span class="cf">end</span></span>
+<span id="cb36-44"><a href="#cb36-44" aria-hidden="true" tabindex="-1"></a><span class="cf">end</span></span></code></pre></div>
+<ul class="task-list">
+<li><label><input type="checkbox" /><strong>Step 4: Run tests and
+confirm pass</strong></label></li>
+</ul>
+<p>Run:
+<code>bundle exec rspec spec/agents/summarization_agent_spec.rb</code>
+Expected: All green</p>
+<ul class="task-list">
+<li><label><input type="checkbox" /><strong>Step 5:
+Commit</strong></label></li>
+</ul>
+<div class="sourceCode" id="cb37"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb37-1"><a href="#cb37-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> add app/agents/summarization_agent.rb spec/agents/summarization_agent_spec.rb</span>
+<span id="cb37-2"><a href="#cb37-2" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> commit <span class="at">-m</span> <span class="st">&quot;feat: add SummarizationAgent&quot;</span></span></code></pre></div>
+<hr />
+<h2 id="task-9-matcheragent">Task 9: MatcherAgent</h2>
+<p><strong>Files:</strong> - Create:
+<code>app/agents/matcher_agent.rb</code> - Create:
+<code>spec/agents/matcher_agent_spec.rb</code></p>
+<ul class="task-list">
+<li><label><input type="checkbox" /><strong>Step 1: Write failing
+spec</strong></label></li>
+</ul>
+<div class="sourceCode" id="cb38"><pre
+class="sourceCode ruby"><code class="sourceCode ruby"><span id="cb38-1"><a href="#cb38-1" aria-hidden="true" tabindex="-1"></a><span class="co"># spec/agents/matcher_agent_spec.rb</span></span>
+<span id="cb38-2"><a href="#cb38-2" aria-hidden="true" tabindex="-1"></a><span class="fu">require</span> <span class="vs">&#39;rails_helper&#39;</span></span>
+<span id="cb38-3"><a href="#cb38-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb38-4"><a href="#cb38-4" aria-hidden="true" tabindex="-1"></a><span class="dt">RSpec</span><span class="at">.describe</span> <span class="dt">MatcherAgent</span> <span class="cf">do</span></span>
+<span id="cb38-5"><a href="#cb38-5" aria-hidden="true" tabindex="-1"></a>  let!(<span class="wa">:mentor</span>) <span class="kw">{</span> create(<span class="wa">:user</span>, <span class="wa">:mentor</span>, <span class="wa">first_name: </span><span class="st">&quot;Alice&quot;</span>, <span class="wa">last_name: </span><span class="st">&quot;Smith&quot;</span>) <span class="kw">}</span></span>
+<span id="cb38-6"><a href="#cb38-6" aria-hidden="true" tabindex="-1"></a>  let!(<span class="wa">:mentor_card</span>) <span class="kw">{</span> create(<span class="wa">:mentor_card</span>, <span class="wa">mentor: </span>mentor, <span class="wa">expertise: </span><span class="st">&quot;SaaS pricing&quot;</span>) <span class="kw">}</span></span>
+<span id="cb38-7"><a href="#cb38-7" aria-hidden="true" tabindex="-1"></a>  let(<span class="wa">:monthly_update</span>) <span class="kw">{</span> create(<span class="wa">:monthly_update</span>) <span class="kw">}</span></span>
+<span id="cb38-8"><a href="#cb38-8" aria-hidden="true" tabindex="-1"></a>  let(<span class="wa">:agent</span>) <span class="kw">{</span> described_class<span class="at">.new</span>(<span class="wa">hypothesis: </span><span class="st">&quot;Our pricing model is wrong&quot;</span>, <span class="wa">monthly_update: </span>monthly_update) <span class="kw">}</span></span>
+<span id="cb38-9"><a href="#cb38-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb38-10"><a href="#cb38-10" aria-hidden="true" tabindex="-1"></a>  describe <span class="st">&quot;#run&quot;</span> <span class="cf">do</span></span>
+<span id="cb38-11"><a href="#cb38-11" aria-hidden="true" tabindex="-1"></a>    let(<span class="wa">:mock_chat</span>) <span class="kw">{</span> instance_double(<span class="dt">RubyLLM</span><span class="kw">::</span><span class="dt">Chat</span>) <span class="kw">}</span></span>
+<span id="cb38-12"><a href="#cb38-12" aria-hidden="true" tabindex="-1"></a>    let(<span class="wa">:mock_response</span>) <span class="kw">{</span> instance_double(<span class="dt">RubyLLM</span><span class="kw">::</span><span class="dt">Message</span>, <span class="wa">content: </span><span class="st">&quot;Done&quot;</span>) <span class="kw">}</span></span>
+<span id="cb38-13"><a href="#cb38-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb38-14"><a href="#cb38-14" aria-hidden="true" tabindex="-1"></a>    before <span class="cf">do</span></span>
+<span id="cb38-15"><a href="#cb38-15" aria-hidden="true" tabindex="-1"></a>      allow(<span class="dt">RubyLLM</span>)<span class="at">.to</span> receive(<span class="wa">:chat</span>)<span class="at">.and_return</span>(mock_chat)</span>
+<span id="cb38-16"><a href="#cb38-16" aria-hidden="true" tabindex="-1"></a>      allow(mock_chat)<span class="at">.to</span> receive(<span class="wa">:add_message</span>)<span class="at">.and_return</span>(mock_chat)</span>
+<span id="cb38-17"><a href="#cb38-17" aria-hidden="true" tabindex="-1"></a>      allow(mock_chat)<span class="at">.to</span> receive(<span class="wa">:with_tool</span>)<span class="at">.and_return</span>(mock_chat)</span>
+<span id="cb38-18"><a href="#cb38-18" aria-hidden="true" tabindex="-1"></a>      allow(mock_chat)<span class="at">.to</span> receive(<span class="wa">:ask</span>)<span class="at">.and_return</span>(mock_response)</span>
+<span id="cb38-19"><a href="#cb38-19" aria-hidden="true" tabindex="-1"></a>    <span class="cf">end</span></span>
+<span id="cb38-20"><a href="#cb38-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb38-21"><a href="#cb38-21" aria-hidden="true" tabindex="-1"></a>    it <span class="st">&quot;adds a system message&quot;</span> <span class="cf">do</span></span>
+<span id="cb38-22"><a href="#cb38-22" aria-hidden="true" tabindex="-1"></a>      agent<span class="at">.run</span></span>
+<span id="cb38-23"><a href="#cb38-23" aria-hidden="true" tabindex="-1"></a>      expect(mock_chat)<span class="at">.to</span> have_received(<span class="wa">:add_message</span>)<span class="at">.with</span>(hash_including(<span class="wa">role: :system</span>))</span>
+<span id="cb38-24"><a href="#cb38-24" aria-hidden="true" tabindex="-1"></a>    <span class="cf">end</span></span>
+<span id="cb38-25"><a href="#cb38-25" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb38-26"><a href="#cb38-26" aria-hidden="true" tabindex="-1"></a>    it <span class="st">&quot;attaches a SuggestMentor tool instance&quot;</span> <span class="cf">do</span></span>
+<span id="cb38-27"><a href="#cb38-27" aria-hidden="true" tabindex="-1"></a>      agent<span class="at">.run</span></span>
+<span id="cb38-28"><a href="#cb38-28" aria-hidden="true" tabindex="-1"></a>      expect(mock_chat)<span class="at">.to</span> have_received(<span class="wa">:with_tool</span>)<span class="at">.with</span>(an_instance_of(<span class="dt">SuggestMentor</span>))</span>
+<span id="cb38-29"><a href="#cb38-29" aria-hidden="true" tabindex="-1"></a>    <span class="cf">end</span></span>
+<span id="cb38-30"><a href="#cb38-30" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb38-31"><a href="#cb38-31" aria-hidden="true" tabindex="-1"></a>    it <span class="st">&quot;includes the hypothesis in the ask prompt&quot;</span> <span class="cf">do</span></span>
+<span id="cb38-32"><a href="#cb38-32" aria-hidden="true" tabindex="-1"></a>      agent<span class="at">.run</span></span>
+<span id="cb38-33"><a href="#cb38-33" aria-hidden="true" tabindex="-1"></a>      expect(mock_chat)<span class="at">.to</span> have_received(<span class="wa">:ask</span>)<span class="at">.with</span>(a_string_including(<span class="st">&quot;Our pricing model is wrong&quot;</span>))</span>
+<span id="cb38-34"><a href="#cb38-34" aria-hidden="true" tabindex="-1"></a>    <span class="cf">end</span></span>
+<span id="cb38-35"><a href="#cb38-35" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb38-36"><a href="#cb38-36" aria-hidden="true" tabindex="-1"></a>    it <span class="st">&quot;includes mentor info in the system message&quot;</span> <span class="cf">do</span></span>
+<span id="cb38-37"><a href="#cb38-37" aria-hidden="true" tabindex="-1"></a>      agent<span class="at">.run</span></span>
+<span id="cb38-38"><a href="#cb38-38" aria-hidden="true" tabindex="-1"></a>      expect(mock_chat)<span class="at">.to</span> have_received(<span class="wa">:add_message</span>)<span class="at">.with</span>(</span>
+<span id="cb38-39"><a href="#cb38-39" aria-hidden="true" tabindex="-1"></a>        hash_including(<span class="wa">content: </span>satisfy <span class="kw">{</span> <span class="kw">|</span>c<span class="kw">|</span> c<span class="at">.to_s.include?</span>(<span class="st">&quot;Alice&quot;</span>) <span class="kw">}</span>)</span>
+<span id="cb38-40"><a href="#cb38-40" aria-hidden="true" tabindex="-1"></a>      )</span>
+<span id="cb38-41"><a href="#cb38-41" aria-hidden="true" tabindex="-1"></a>    <span class="cf">end</span></span>
+<span id="cb38-42"><a href="#cb38-42" aria-hidden="true" tabindex="-1"></a>  <span class="cf">end</span></span>
+<span id="cb38-43"><a href="#cb38-43" aria-hidden="true" tabindex="-1"></a><span class="cf">end</span></span></code></pre></div>
+<ul class="task-list">
+<li><label><input type="checkbox" /><strong>Step 2: Run test to confirm
+it fails</strong></label></li>
+</ul>
+<p>Run: <code>bundle exec rspec spec/agents/matcher_agent_spec.rb</code>
+Expected: FAIL with “uninitialized constant MatcherAgent”</p>
+<ul class="task-list">
+<li><label><input type="checkbox" /><strong>Step 3: Write
+agent</strong></label></li>
+</ul>
+<div class="sourceCode" id="cb39"><pre
+class="sourceCode ruby"><code class="sourceCode ruby"><span id="cb39-1"><a href="#cb39-1" aria-hidden="true" tabindex="-1"></a><span class="co"># app/agents/matcher_agent.rb</span></span>
+<span id="cb39-2"><a href="#cb39-2" aria-hidden="true" tabindex="-1"></a><span class="cf">class</span> <span class="dt">MatcherAgent</span></span>
+<span id="cb39-3"><a href="#cb39-3" aria-hidden="true" tabindex="-1"></a>  <span class="cf">def</span> initialize(hypothesis:, monthly_update:)</span>
+<span id="cb39-4"><a href="#cb39-4" aria-hidden="true" tabindex="-1"></a>    <span class="ot">@hypothesis</span> <span class="kw">=</span> hypothesis</span>
+<span id="cb39-5"><a href="#cb39-5" aria-hidden="true" tabindex="-1"></a>    <span class="ot">@monthly_update</span> <span class="kw">=</span> monthly_update</span>
+<span id="cb39-6"><a href="#cb39-6" aria-hidden="true" tabindex="-1"></a>  <span class="cf">end</span></span>
+<span id="cb39-7"><a href="#cb39-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb39-8"><a href="#cb39-8" aria-hidden="true" tabindex="-1"></a>  <span class="cf">def</span> run</span>
+<span id="cb39-9"><a href="#cb39-9" aria-hidden="true" tabindex="-1"></a>    mentors <span class="kw">=</span> <span class="dt">User</span><span class="at">.mentors.includes</span>(<span class="wa">:mentor_card</span>)</span>
+<span id="cb39-10"><a href="#cb39-10" aria-hidden="true" tabindex="-1"></a>    mentor_list <span class="kw">=</span> format_mentor_list(mentors)</span>
+<span id="cb39-11"><a href="#cb39-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb39-12"><a href="#cb39-12" aria-hidden="true" tabindex="-1"></a>    system_content <span class="kw">=</span> <span class="dt">RubyLLM</span><span class="kw">::</span><span class="dt">Providers</span><span class="kw">::</span><span class="dt">Anthropic</span><span class="kw">::</span><span class="dt">Content</span><span class="at">.new</span>(</span>
+<span id="cb39-13"><a href="#cb39-13" aria-hidden="true" tabindex="-1"></a>      <span class="st">&quot;You are a mentor matching assistant for a startup accelerator.\n\n&quot;</span> \</span>
+<span id="cb39-14"><a href="#cb39-14" aria-hidden="true" tabindex="-1"></a>      <span class="st">&quot;Available mentors:\n</span><span class="sc">#{</span>mentor_list<span class="sc">}</span><span class="st">&quot;</span>,</span>
+<span id="cb39-15"><a href="#cb39-15" aria-hidden="true" tabindex="-1"></a>      <span class="wa">cache: </span><span class="dv">true</span></span>
+<span id="cb39-16"><a href="#cb39-16" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb39-17"><a href="#cb39-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb39-18"><a href="#cb39-18" aria-hidden="true" tabindex="-1"></a>    chat <span class="kw">=</span> <span class="dt">RubyLLM</span><span class="at">.chat</span></span>
+<span id="cb39-19"><a href="#cb39-19" aria-hidden="true" tabindex="-1"></a>    chat<span class="at">.add_message</span>(<span class="wa">role: :system</span>, <span class="wa">content: </span>system_content)</span>
+<span id="cb39-20"><a href="#cb39-20" aria-hidden="true" tabindex="-1"></a>    chat<span class="at">.with_tool</span>(<span class="dt">SuggestMentor</span><span class="at">.new</span>(<span class="wa">monthly_update: </span><span class="ot">@monthly_update</span>))</span>
+<span id="cb39-21"><a href="#cb39-21" aria-hidden="true" tabindex="-1"></a>    chat<span class="at">.ask</span>(<span class="kw">&lt;&lt;~</span><span class="cf">PROMPT</span><span class="do">)</span></span>
+<span id="cb39-22"><a href="#cb39-22" aria-hidden="true" tabindex="-1"></a><span class="do">      Find the best matching mentors for this startup hypothesis.</span></span>
+<span id="cb39-23"><a href="#cb39-23" aria-hidden="true" tabindex="-1"></a><span class="do">      Call the suggest_mentor tool up to 5 times, once for each of the best-matching mentors.</span></span>
+<span id="cb39-24"><a href="#cb39-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb39-25"><a href="#cb39-25" aria-hidden="true" tabindex="-1"></a><span class="do">      Hypothesis: </span><span class="sc">#{</span><span class="ot">@hypothesis</span><span class="sc">}</span></span>
+<span id="cb39-26"><a href="#cb39-26" aria-hidden="true" tabindex="-1"></a><span class="do">    </span><span class="cf">PROMPT</span></span>
+<span id="cb39-27"><a href="#cb39-27" aria-hidden="true" tabindex="-1"></a>  <span class="cf">end</span></span>
+<span id="cb39-28"><a href="#cb39-28" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb39-29"><a href="#cb39-29" aria-hidden="true" tabindex="-1"></a>  <span class="at">private</span></span>
+<span id="cb39-30"><a href="#cb39-30" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb39-31"><a href="#cb39-31" aria-hidden="true" tabindex="-1"></a>  <span class="cf">def</span> format_mentor_list(mentors)</span>
+<span id="cb39-32"><a href="#cb39-32" aria-hidden="true" tabindex="-1"></a>    mentors<span class="at">.map</span> <span class="cf">do</span> <span class="kw">|</span>mentor<span class="kw">|</span></span>
+<span id="cb39-33"><a href="#cb39-33" aria-hidden="true" tabindex="-1"></a>      card <span class="kw">=</span> mentor<span class="at">.mentor_card</span></span>
+<span id="cb39-34"><a href="#cb39-34" aria-hidden="true" tabindex="-1"></a>      parts <span class="kw">=</span> <span class="kw">[</span><span class="st">&quot;ID: </span><span class="sc">#{</span>mentor<span class="at">.id</span><span class="sc">}</span><span class="st">&quot;</span>, <span class="st">&quot;Name: </span><span class="sc">#{</span>mentor<span class="at">.first_name</span><span class="sc">}</span><span class="st"> </span><span class="sc">#{</span>mentor<span class="at">.last_name</span><span class="sc">}</span><span class="st">&quot;</span><span class="kw">]</span></span>
+<span id="cb39-35"><a href="#cb39-35" aria-hidden="true" tabindex="-1"></a>      parts <span class="kw">&lt;&lt;</span> <span class="st">&quot;Position: </span><span class="sc">#{</span>card<span class="at">.current_position</span><span class="sc">}</span><span class="st">&quot;</span> <span class="cf">if</span> card<span class="kw">&amp;</span><span class="at">.current_position.present?</span></span>
+<span id="cb39-36"><a href="#cb39-36" aria-hidden="true" tabindex="-1"></a>      parts <span class="kw">&lt;&lt;</span> <span class="st">&quot;Expertise: </span><span class="sc">#{</span>card<span class="at">.expertise</span><span class="sc">}</span><span class="st">&quot;</span> <span class="cf">if</span> card<span class="kw">&amp;</span><span class="at">.expertise.present?</span></span>
+<span id="cb39-37"><a href="#cb39-37" aria-hidden="true" tabindex="-1"></a>      parts<span class="at">.join</span>(<span class="st">&quot; | &quot;</span>)</span>
+<span id="cb39-38"><a href="#cb39-38" aria-hidden="true" tabindex="-1"></a>    <span class="cf">end</span><span class="at">.join</span>(<span class="st">&quot;\n&quot;</span>)</span>
+<span id="cb39-39"><a href="#cb39-39" aria-hidden="true" tabindex="-1"></a>  <span class="cf">end</span></span>
+<span id="cb39-40"><a href="#cb39-40" aria-hidden="true" tabindex="-1"></a><span class="cf">end</span></span></code></pre></div>
+<ul class="task-list">
+<li><label><input type="checkbox" /><strong>Step 4: Run tests and
+confirm pass</strong></label></li>
+</ul>
+<p>Run: <code>bundle exec rspec spec/agents/matcher_agent_spec.rb</code>
+Expected: All green</p>
+<ul class="task-list">
+<li><label><input type="checkbox" /><strong>Step 5:
+Commit</strong></label></li>
+</ul>
+<div class="sourceCode" id="cb40"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb40-1"><a href="#cb40-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> add app/agents/matcher_agent.rb spec/agents/matcher_agent_spec.rb</span>
+<span id="cb40-2"><a href="#cb40-2" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> commit <span class="at">-m</span> <span class="st">&quot;feat: add MatcherAgent&quot;</span></span></code></pre></div>
+<hr />
+<h2 id="task-10-monthlyupdatesummarizationworkflow">Task 10:
+MonthlyUpdateSummarizationWorkflow</h2>
+<p><strong>Files:</strong> - Create:
+<code>app/workflows/monthly_update_summarization_workflow.rb</code> -
+Create:
+<code>spec/workflows/monthly_update_summarization_workflow_spec.rb</code></p>
+<ul class="task-list">
+<li><label><input type="checkbox" /><strong>Step 1: Write failing
+spec</strong></label></li>
+</ul>
+<div class="sourceCode" id="cb41"><pre
+class="sourceCode ruby"><code class="sourceCode ruby"><span id="cb41-1"><a href="#cb41-1" aria-hidden="true" tabindex="-1"></a><span class="co"># spec/workflows/monthly_update_summarization_workflow_spec.rb</span></span>
+<span id="cb41-2"><a href="#cb41-2" aria-hidden="true" tabindex="-1"></a><span class="fu">require</span> <span class="vs">&#39;rails_helper&#39;</span></span>
+<span id="cb41-3"><a href="#cb41-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb41-4"><a href="#cb41-4" aria-hidden="true" tabindex="-1"></a><span class="dt">RSpec</span><span class="at">.describe</span> <span class="dt">MonthlyUpdateSummarizationWorkflow</span> <span class="cf">do</span></span>
+<span id="cb41-5"><a href="#cb41-5" aria-hidden="true" tabindex="-1"></a>  let(<span class="wa">:monthly_update</span>) <span class="kw">{</span> create(<span class="wa">:monthly_update</span>) <span class="kw">}</span></span>
+<span id="cb41-6"><a href="#cb41-6" aria-hidden="true" tabindex="-1"></a>  let(<span class="wa">:workflow</span>) <span class="kw">{</span> described_class<span class="at">.new</span>(<span class="wa">monthly_update: </span>monthly_update) <span class="kw">}</span></span>
+<span id="cb41-7"><a href="#cb41-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb41-8"><a href="#cb41-8" aria-hidden="true" tabindex="-1"></a>  let(<span class="wa">:summarization_result</span>) <span class="cf">do</span></span>
+<span id="cb41-9"><a href="#cb41-9" aria-hidden="true" tabindex="-1"></a>    <span class="kw">{</span></span>
+<span id="cb41-10"><a href="#cb41-10" aria-hidden="true" tabindex="-1"></a>      <span class="wa">raw_response: </span><span class="vs">&#39;{&quot;summary&quot;:&quot;good&quot;}&#39;</span>,</span>
+<span id="cb41-11"><a href="#cb41-11" aria-hidden="true" tabindex="-1"></a>      <span class="wa">summary: </span><span class="st">&quot;Monthly summary&quot;</span>,</span>
+<span id="cb41-12"><a href="#cb41-12" aria-hidden="true" tabindex="-1"></a>      <span class="wa">risks: </span><span class="kw">[</span><span class="st">&quot;market risk&quot;</span><span class="kw">]</span>,</span>
+<span id="cb41-13"><a href="#cb41-13" aria-hidden="true" tabindex="-1"></a>      <span class="wa">requests: </span><span class="kw">[</span><span class="st">&quot;need intro&quot;</span><span class="kw">]</span>,</span>
+<span id="cb41-14"><a href="#cb41-14" aria-hidden="true" tabindex="-1"></a>      <span class="wa">hypothesys: </span><span class="kw">[</span><span class="st">&quot;pricing hypothesis&quot;</span>, <span class="st">&quot;growth hypothesis&quot;</span><span class="kw">]</span>,</span>
+<span id="cb41-15"><a href="#cb41-15" aria-hidden="true" tabindex="-1"></a>      <span class="wa">next_steps: </span><span class="kw">[</span><span class="st">&quot;review pricing&quot;</span><span class="kw">]</span></span>
+<span id="cb41-16"><a href="#cb41-16" aria-hidden="true" tabindex="-1"></a>    <span class="kw">}</span></span>
+<span id="cb41-17"><a href="#cb41-17" aria-hidden="true" tabindex="-1"></a>  <span class="cf">end</span></span>
+<span id="cb41-18"><a href="#cb41-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb41-19"><a href="#cb41-19" aria-hidden="true" tabindex="-1"></a>  let(<span class="wa">:mock_summarization_agent</span>) <span class="kw">{</span> instance_double(<span class="dt">SummarizationAgent</span>, <span class="wa">run: </span>summarization_result) <span class="kw">}</span></span>
+<span id="cb41-20"><a href="#cb41-20" aria-hidden="true" tabindex="-1"></a>  let(<span class="wa">:mock_matcher_agent</span>) <span class="kw">{</span> instance_double(<span class="dt">MatcherAgent</span>, <span class="wa">run: </span><span class="dv">nil</span>) <span class="kw">}</span></span>
+<span id="cb41-21"><a href="#cb41-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb41-22"><a href="#cb41-22" aria-hidden="true" tabindex="-1"></a>  before <span class="cf">do</span></span>
+<span id="cb41-23"><a href="#cb41-23" aria-hidden="true" tabindex="-1"></a>    allow(<span class="dt">SummarizationAgent</span>)<span class="at">.to</span> receive(<span class="wa">:new</span>)<span class="at">.and_return</span>(mock_summarization_agent)</span>
+<span id="cb41-24"><a href="#cb41-24" aria-hidden="true" tabindex="-1"></a>    allow(<span class="dt">MatcherAgent</span>)<span class="at">.to</span> receive(<span class="wa">:new</span>)<span class="at">.and_return</span>(mock_matcher_agent)</span>
+<span id="cb41-25"><a href="#cb41-25" aria-hidden="true" tabindex="-1"></a>  <span class="cf">end</span></span>
+<span id="cb41-26"><a href="#cb41-26" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb41-27"><a href="#cb41-27" aria-hidden="true" tabindex="-1"></a>  describe <span class="st">&quot;#run&quot;</span> <span class="cf">do</span></span>
+<span id="cb41-28"><a href="#cb41-28" aria-hidden="true" tabindex="-1"></a>    it <span class="st">&quot;sets status to agent_processing_completed on success&quot;</span> <span class="cf">do</span></span>
+<span id="cb41-29"><a href="#cb41-29" aria-hidden="true" tabindex="-1"></a>      workflow<span class="at">.run</span></span>
+<span id="cb41-30"><a href="#cb41-30" aria-hidden="true" tabindex="-1"></a>      expect(monthly_update<span class="at">.reload.status</span>)<span class="at">.to</span> eq(<span class="st">&quot;agent_processing_completed&quot;</span>)</span>
+<span id="cb41-31"><a href="#cb41-31" aria-hidden="true" tabindex="-1"></a>    <span class="cf">end</span></span>
+<span id="cb41-32"><a href="#cb41-32" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb41-33"><a href="#cb41-33" aria-hidden="true" tabindex="-1"></a>    it <span class="st">&quot;saves all ai fields on the monthly update&quot;</span> <span class="cf">do</span></span>
+<span id="cb41-34"><a href="#cb41-34" aria-hidden="true" tabindex="-1"></a>      workflow<span class="at">.run</span></span>
+<span id="cb41-35"><a href="#cb41-35" aria-hidden="true" tabindex="-1"></a>      update <span class="kw">=</span> monthly_update<span class="at">.reload</span></span>
+<span id="cb41-36"><a href="#cb41-36" aria-hidden="true" tabindex="-1"></a>      expect(update<span class="at">.ai_raw_response</span>)<span class="at">.to</span> eq(<span class="vs">&#39;{&quot;summary&quot;:&quot;good&quot;}&#39;</span>)</span>
+<span id="cb41-37"><a href="#cb41-37" aria-hidden="true" tabindex="-1"></a>      expect(update<span class="at">.ai_summary</span>)<span class="at">.to</span> eq(<span class="st">&quot;Monthly summary&quot;</span>)</span>
+<span id="cb41-38"><a href="#cb41-38" aria-hidden="true" tabindex="-1"></a>      expect(update<span class="at">.ai_risks</span>)<span class="at">.to</span> eq(<span class="kw">[</span><span class="st">&quot;market risk&quot;</span><span class="kw">]</span>)</span>
+<span id="cb41-39"><a href="#cb41-39" aria-hidden="true" tabindex="-1"></a>      expect(update<span class="at">.ai_requests</span>)<span class="at">.to</span> eq(<span class="kw">[</span><span class="st">&quot;need intro&quot;</span><span class="kw">]</span>)</span>
+<span id="cb41-40"><a href="#cb41-40" aria-hidden="true" tabindex="-1"></a>      expect(update<span class="at">.ai_hypothesys</span>)<span class="at">.to</span> eq(<span class="kw">[</span><span class="st">&quot;pricing hypothesis&quot;</span>, <span class="st">&quot;growth hypothesis&quot;</span><span class="kw">]</span>)</span>
+<span id="cb41-41"><a href="#cb41-41" aria-hidden="true" tabindex="-1"></a>      expect(update<span class="at">.ai_next_steps</span>)<span class="at">.to</span> eq(<span class="kw">[</span><span class="st">&quot;review pricing&quot;</span><span class="kw">]</span>)</span>
+<span id="cb41-42"><a href="#cb41-42" aria-hidden="true" tabindex="-1"></a>    <span class="cf">end</span></span>
+<span id="cb41-43"><a href="#cb41-43" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb41-44"><a href="#cb41-44" aria-hidden="true" tabindex="-1"></a>    it <span class="st">&quot;passes the transcript to SummarizationAgent&quot;</span> <span class="cf">do</span></span>
+<span id="cb41-45"><a href="#cb41-45" aria-hidden="true" tabindex="-1"></a>      workflow<span class="at">.run</span></span>
+<span id="cb41-46"><a href="#cb41-46" aria-hidden="true" tabindex="-1"></a>      expect(<span class="dt">SummarizationAgent</span>)<span class="at">.to</span> have_received(<span class="wa">:new</span>)<span class="at">.with</span>(</span>
+<span id="cb41-47"><a href="#cb41-47" aria-hidden="true" tabindex="-1"></a>        <span class="wa">transcript: </span>monthly_update<span class="at">.raw_transcript_text</span></span>
+<span id="cb41-48"><a href="#cb41-48" aria-hidden="true" tabindex="-1"></a>      )</span>
+<span id="cb41-49"><a href="#cb41-49" aria-hidden="true" tabindex="-1"></a>    <span class="cf">end</span></span>
+<span id="cb41-50"><a href="#cb41-50" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb41-51"><a href="#cb41-51" aria-hidden="true" tabindex="-1"></a>    it <span class="st">&quot;runs MatcherAgent for each hypothesis&quot;</span> <span class="cf">do</span></span>
+<span id="cb41-52"><a href="#cb41-52" aria-hidden="true" tabindex="-1"></a>      workflow<span class="at">.run</span></span>
+<span id="cb41-53"><a href="#cb41-53" aria-hidden="true" tabindex="-1"></a>      expect(<span class="dt">MatcherAgent</span>)<span class="at">.to</span> have_received(<span class="wa">:new</span>)<span class="at">.with</span>(</span>
+<span id="cb41-54"><a href="#cb41-54" aria-hidden="true" tabindex="-1"></a>        <span class="wa">hypothesis: </span><span class="st">&quot;pricing hypothesis&quot;</span>,</span>
+<span id="cb41-55"><a href="#cb41-55" aria-hidden="true" tabindex="-1"></a>        <span class="wa">monthly_update: </span>monthly_update</span>
+<span id="cb41-56"><a href="#cb41-56" aria-hidden="true" tabindex="-1"></a>      )</span>
+<span id="cb41-57"><a href="#cb41-57" aria-hidden="true" tabindex="-1"></a>      expect(<span class="dt">MatcherAgent</span>)<span class="at">.to</span> have_received(<span class="wa">:new</span>)<span class="at">.with</span>(</span>
+<span id="cb41-58"><a href="#cb41-58" aria-hidden="true" tabindex="-1"></a>        <span class="wa">hypothesis: </span><span class="st">&quot;growth hypothesis&quot;</span>,</span>
+<span id="cb41-59"><a href="#cb41-59" aria-hidden="true" tabindex="-1"></a>        <span class="wa">monthly_update: </span>monthly_update</span>
+<span id="cb41-60"><a href="#cb41-60" aria-hidden="true" tabindex="-1"></a>      )</span>
+<span id="cb41-61"><a href="#cb41-61" aria-hidden="true" tabindex="-1"></a>    <span class="cf">end</span></span>
+<span id="cb41-62"><a href="#cb41-62" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb41-63"><a href="#cb41-63" aria-hidden="true" tabindex="-1"></a>    it <span class="st">&quot;sets status to agent_processing_failed on exception and re-raises&quot;</span> <span class="cf">do</span></span>
+<span id="cb41-64"><a href="#cb41-64" aria-hidden="true" tabindex="-1"></a>      allow(<span class="dt">SummarizationAgent</span>)<span class="at">.to</span> receive(<span class="wa">:new</span>)<span class="at">.and_raise</span>(<span class="dt">StandardError</span>, <span class="st">&quot;LLM error&quot;</span>)</span>
+<span id="cb41-65"><a href="#cb41-65" aria-hidden="true" tabindex="-1"></a>      expect <span class="kw">{</span> workflow<span class="at">.run</span> <span class="kw">}</span><span class="at">.to</span> raise_error(<span class="dt">StandardError</span>, <span class="st">&quot;LLM error&quot;</span>)</span>
+<span id="cb41-66"><a href="#cb41-66" aria-hidden="true" tabindex="-1"></a>      expect(monthly_update<span class="at">.reload.status</span>)<span class="at">.to</span> eq(<span class="st">&quot;agent_processing_failed&quot;</span>)</span>
+<span id="cb41-67"><a href="#cb41-67" aria-hidden="true" tabindex="-1"></a>    <span class="cf">end</span></span>
+<span id="cb41-68"><a href="#cb41-68" aria-hidden="true" tabindex="-1"></a>  <span class="cf">end</span></span>
+<span id="cb41-69"><a href="#cb41-69" aria-hidden="true" tabindex="-1"></a><span class="cf">end</span></span></code></pre></div>
+<ul class="task-list">
+<li><label><input type="checkbox" /><strong>Step 2: Run test to confirm
+it fails</strong></label></li>
+</ul>
+<p>Run:
+<code>bundle exec rspec spec/workflows/monthly_update_summarization_workflow_spec.rb</code>
+Expected: FAIL with “uninitialized constant
+MonthlyUpdateSummarizationWorkflow”</p>
+<ul class="task-list">
+<li><label><input type="checkbox" /><strong>Step 3: Write
+workflow</strong></label></li>
+</ul>
+<div class="sourceCode" id="cb42"><pre
+class="sourceCode ruby"><code class="sourceCode ruby"><span id="cb42-1"><a href="#cb42-1" aria-hidden="true" tabindex="-1"></a><span class="co"># app/workflows/monthly_update_summarization_workflow.rb</span></span>
+<span id="cb42-2"><a href="#cb42-2" aria-hidden="true" tabindex="-1"></a><span class="cf">class</span> <span class="dt">MonthlyUpdateSummarizationWorkflow</span></span>
+<span id="cb42-3"><a href="#cb42-3" aria-hidden="true" tabindex="-1"></a>  <span class="cf">def</span> initialize(monthly_update:)</span>
+<span id="cb42-4"><a href="#cb42-4" aria-hidden="true" tabindex="-1"></a>    <span class="ot">@monthly_update</span> <span class="kw">=</span> monthly_update</span>
+<span id="cb42-5"><a href="#cb42-5" aria-hidden="true" tabindex="-1"></a>  <span class="cf">end</span></span>
+<span id="cb42-6"><a href="#cb42-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb42-7"><a href="#cb42-7" aria-hidden="true" tabindex="-1"></a>  <span class="cf">def</span> run</span>
+<span id="cb42-8"><a href="#cb42-8" aria-hidden="true" tabindex="-1"></a>    <span class="ot">@monthly_update</span><span class="at">.update!</span>(<span class="wa">status: :agent_processing_started</span>)</span>
+<span id="cb42-9"><a href="#cb42-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb42-10"><a href="#cb42-10" aria-hidden="true" tabindex="-1"></a>    result <span class="kw">=</span> <span class="dt">SummarizationAgent</span><span class="at">.new</span>(<span class="wa">transcript: </span><span class="ot">@monthly_update</span><span class="at">.raw_transcript_text</span>)<span class="at">.run</span></span>
+<span id="cb42-11"><a href="#cb42-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb42-12"><a href="#cb42-12" aria-hidden="true" tabindex="-1"></a>    <span class="ot">@monthly_update</span><span class="at">.update!</span>(</span>
+<span id="cb42-13"><a href="#cb42-13" aria-hidden="true" tabindex="-1"></a>      <span class="wa">ai_raw_response: </span>result<span class="kw">[</span><span class="wa">:raw_response</span><span class="kw">]</span>,</span>
+<span id="cb42-14"><a href="#cb42-14" aria-hidden="true" tabindex="-1"></a>      <span class="wa">ai_summary: </span>result<span class="kw">[</span><span class="wa">:summary</span><span class="kw">]</span>,</span>
+<span id="cb42-15"><a href="#cb42-15" aria-hidden="true" tabindex="-1"></a>      <span class="wa">ai_risks: </span>result<span class="kw">[</span><span class="wa">:risks</span><span class="kw">]</span>,</span>
+<span id="cb42-16"><a href="#cb42-16" aria-hidden="true" tabindex="-1"></a>      <span class="wa">ai_requests: </span>result<span class="kw">[</span><span class="wa">:requests</span><span class="kw">]</span>,</span>
+<span id="cb42-17"><a href="#cb42-17" aria-hidden="true" tabindex="-1"></a>      <span class="wa">ai_hypothesys: </span>result<span class="kw">[</span><span class="wa">:hypothesys</span><span class="kw">]</span>,</span>
+<span id="cb42-18"><a href="#cb42-18" aria-hidden="true" tabindex="-1"></a>      <span class="wa">ai_next_steps: </span>result<span class="kw">[</span><span class="wa">:next_steps</span><span class="kw">]</span></span>
+<span id="cb42-19"><a href="#cb42-19" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb42-20"><a href="#cb42-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb42-21"><a href="#cb42-21" aria-hidden="true" tabindex="-1"></a>    <span class="dt">Array</span>(<span class="ot">@monthly_update</span><span class="at">.ai_hypothesys</span>)<span class="at">.each</span> <span class="cf">do</span> <span class="kw">|</span>hypothesis<span class="kw">|</span></span>
+<span id="cb42-22"><a href="#cb42-22" aria-hidden="true" tabindex="-1"></a>      <span class="dt">MatcherAgent</span><span class="at">.new</span>(<span class="wa">hypothesis: </span>hypothesis, <span class="wa">monthly_update: </span><span class="ot">@monthly_update</span>)<span class="at">.run</span></span>
+<span id="cb42-23"><a href="#cb42-23" aria-hidden="true" tabindex="-1"></a>    <span class="cf">end</span></span>
+<span id="cb42-24"><a href="#cb42-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb42-25"><a href="#cb42-25" aria-hidden="true" tabindex="-1"></a>    <span class="ot">@monthly_update</span><span class="at">.update!</span>(<span class="wa">status: :agent_processing_completed</span>)</span>
+<span id="cb42-26"><a href="#cb42-26" aria-hidden="true" tabindex="-1"></a>  <span class="cf">rescue</span> <span class="kw">=&gt;</span> e</span>
+<span id="cb42-27"><a href="#cb42-27" aria-hidden="true" tabindex="-1"></a>    <span class="ot">@monthly_update</span><span class="at">.update!</span>(<span class="wa">status: :agent_processing_failed</span>)</span>
+<span id="cb42-28"><a href="#cb42-28" aria-hidden="true" tabindex="-1"></a>    <span class="fu">raise</span></span>
+<span id="cb42-29"><a href="#cb42-29" aria-hidden="true" tabindex="-1"></a>  <span class="cf">end</span></span>
+<span id="cb42-30"><a href="#cb42-30" aria-hidden="true" tabindex="-1"></a><span class="cf">end</span></span></code></pre></div>
+<ul class="task-list">
+<li><label><input type="checkbox" /><strong>Step 4: Run tests and
+confirm pass</strong></label></li>
+</ul>
+<p>Run:
+<code>bundle exec rspec spec/workflows/monthly_update_summarization_workflow_spec.rb</code>
+Expected: All green</p>
+<ul class="task-list">
+<li><label><input type="checkbox" /><strong>Step 5:
+Commit</strong></label></li>
+</ul>
+<div class="sourceCode" id="cb43"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb43-1"><a href="#cb43-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> add app/workflows/monthly_update_summarization_workflow.rb spec/workflows/monthly_update_summarization_workflow_spec.rb</span>
+<span id="cb43-2"><a href="#cb43-2" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> commit <span class="at">-m</span> <span class="st">&quot;feat: add MonthlyUpdateSummarizationWorkflow&quot;</span></span></code></pre></div>
+<hr />
+<h2 id="task-11-workflowsmonthlyupdatesummarizationworkflowjob">Task 11:
+Workflows::MonthlyUpdateSummarizationWorkflowJob</h2>
+<p><strong>Files:</strong> - Create:
+<code>app/jobs/workflows/monthly_update_summarization_workflow_job.rb</code>
+- Create:
+<code>spec/jobs/workflows/monthly_update_summarization_workflow_job_spec.rb</code></p>
+<p>Note: Zeitwerk infers
+<code>Workflows::MonthlyUpdateSummarizationWorkflowJob</code> from
+<code>app/jobs/workflows/monthly_update_summarization_workflow_job.rb</code>.
+The controller already references this namespaced class name.</p>
+<ul class="task-list">
+<li><label><input type="checkbox" /><strong>Step 1: Write failing
+spec</strong></label></li>
+</ul>
+<div class="sourceCode" id="cb44"><pre
+class="sourceCode ruby"><code class="sourceCode ruby"><span id="cb44-1"><a href="#cb44-1" aria-hidden="true" tabindex="-1"></a><span class="co"># spec/jobs/workflows/monthly_update_summarization_workflow_job_spec.rb</span></span>
+<span id="cb44-2"><a href="#cb44-2" aria-hidden="true" tabindex="-1"></a><span class="fu">require</span> <span class="vs">&#39;rails_helper&#39;</span></span>
+<span id="cb44-3"><a href="#cb44-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb44-4"><a href="#cb44-4" aria-hidden="true" tabindex="-1"></a><span class="dt">RSpec</span><span class="at">.describe</span> <span class="dt">Workflows</span><span class="kw">::</span><span class="dt">MonthlyUpdateSummarizationWorkflowJob</span>, <span class="wa">type: :job</span> <span class="cf">do</span></span>
+<span id="cb44-5"><a href="#cb44-5" aria-hidden="true" tabindex="-1"></a>  let(<span class="wa">:monthly_update</span>) <span class="kw">{</span> create(<span class="wa">:monthly_update</span>) <span class="kw">}</span></span>
+<span id="cb44-6"><a href="#cb44-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb44-7"><a href="#cb44-7" aria-hidden="true" tabindex="-1"></a>  describe <span class="st">&quot;#perform&quot;</span> <span class="cf">do</span></span>
+<span id="cb44-8"><a href="#cb44-8" aria-hidden="true" tabindex="-1"></a>    let(<span class="wa">:mock_workflow</span>) <span class="kw">{</span> instance_double(<span class="dt">MonthlyUpdateSummarizationWorkflow</span>, <span class="wa">run: </span><span class="dv">nil</span>) <span class="kw">}</span></span>
+<span id="cb44-9"><a href="#cb44-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb44-10"><a href="#cb44-10" aria-hidden="true" tabindex="-1"></a>    before <span class="cf">do</span></span>
+<span id="cb44-11"><a href="#cb44-11" aria-hidden="true" tabindex="-1"></a>      allow(<span class="dt">MonthlyUpdateSummarizationWorkflow</span>)<span class="at">.to</span> receive(<span class="wa">:new</span>)<span class="at">.and_return</span>(mock_workflow)</span>
+<span id="cb44-12"><a href="#cb44-12" aria-hidden="true" tabindex="-1"></a>    <span class="cf">end</span></span>
+<span id="cb44-13"><a href="#cb44-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb44-14"><a href="#cb44-14" aria-hidden="true" tabindex="-1"></a>    it <span class="st">&quot;instantiates the workflow with the monthly_update and calls run&quot;</span> <span class="cf">do</span></span>
+<span id="cb44-15"><a href="#cb44-15" aria-hidden="true" tabindex="-1"></a>      described_class<span class="at">.new.perform</span>(monthly_update<span class="at">.id</span>)</span>
+<span id="cb44-16"><a href="#cb44-16" aria-hidden="true" tabindex="-1"></a>      expect(<span class="dt">MonthlyUpdateSummarizationWorkflow</span>)<span class="at">.to</span> have_received(<span class="wa">:new</span>)<span class="at">.with</span>(</span>
+<span id="cb44-17"><a href="#cb44-17" aria-hidden="true" tabindex="-1"></a>        <span class="wa">monthly_update: </span>monthly_update</span>
+<span id="cb44-18"><a href="#cb44-18" aria-hidden="true" tabindex="-1"></a>      )</span>
+<span id="cb44-19"><a href="#cb44-19" aria-hidden="true" tabindex="-1"></a>      expect(mock_workflow)<span class="at">.to</span> have_received(<span class="wa">:run</span>)</span>
+<span id="cb44-20"><a href="#cb44-20" aria-hidden="true" tabindex="-1"></a>    <span class="cf">end</span></span>
+<span id="cb44-21"><a href="#cb44-21" aria-hidden="true" tabindex="-1"></a>  <span class="cf">end</span></span>
+<span id="cb44-22"><a href="#cb44-22" aria-hidden="true" tabindex="-1"></a><span class="cf">end</span></span></code></pre></div>
+<ul class="task-list">
+<li><label><input type="checkbox" /><strong>Step 2: Run test to confirm
+it fails</strong></label></li>
+</ul>
+<p>Run:
+<code>bundle exec rspec spec/jobs/workflows/monthly_update_summarization_workflow_job_spec.rb</code>
+Expected: FAIL with “uninitialized constant Workflows”</p>
+<ul class="task-list">
+<li><label><input type="checkbox" /><strong>Step 3: Write
+job</strong></label></li>
+</ul>
+<div class="sourceCode" id="cb45"><pre
+class="sourceCode ruby"><code class="sourceCode ruby"><span id="cb45-1"><a href="#cb45-1" aria-hidden="true" tabindex="-1"></a><span class="co"># app/jobs/workflows/monthly_update_summarization_workflow_job.rb</span></span>
+<span id="cb45-2"><a href="#cb45-2" aria-hidden="true" tabindex="-1"></a><span class="cf">module</span> <span class="dt">Workflows</span></span>
+<span id="cb45-3"><a href="#cb45-3" aria-hidden="true" tabindex="-1"></a>  <span class="cf">class</span> <span class="dt">MonthlyUpdateSummarizationWorkflowJob</span> <span class="kw">&lt;</span> <span class="dt">ApplicationJob</span></span>
+<span id="cb45-4"><a href="#cb45-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">def</span> perform(monthly_update_id)</span>
+<span id="cb45-5"><a href="#cb45-5" aria-hidden="true" tabindex="-1"></a>      <span class="dt">MonthlyUpdateSummarizationWorkflow</span><span class="at">.new</span>(</span>
+<span id="cb45-6"><a href="#cb45-6" aria-hidden="true" tabindex="-1"></a>        <span class="wa">monthly_update: </span><span class="dt">MonthlyUpdate</span><span class="at">.find</span>(monthly_update_id)</span>
+<span id="cb45-7"><a href="#cb45-7" aria-hidden="true" tabindex="-1"></a>      )<span class="at">.run</span></span>
+<span id="cb45-8"><a href="#cb45-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">end</span></span>
+<span id="cb45-9"><a href="#cb45-9" aria-hidden="true" tabindex="-1"></a>  <span class="cf">end</span></span>
+<span id="cb45-10"><a href="#cb45-10" aria-hidden="true" tabindex="-1"></a><span class="cf">end</span></span></code></pre></div>
+<ul>
+<li>[-] <strong>Step 4: Run full test suite</strong></li>
+</ul>
+<p>Run: <code>bundle exec rspec</code> Expected: All green, no
+regressions</p>
+<ul>
+<li>[-] <strong>Step 5: Commit</strong></li>
+</ul>
+<div class="sourceCode" id="cb46"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb46-1"><a href="#cb46-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> add app/jobs/workflows/monthly_update_summarization_workflow_job.rb <span class="dt">\</span></span>
+<span id="cb46-2"><a href="#cb46-2" aria-hidden="true" tabindex="-1"></a>        spec/jobs/workflows/monthly_update_summarization_workflow_job_spec.rb</span>
+<span id="cb46-3"><a href="#cb46-3" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> commit <span class="at">-m</span> <span class="st">&quot;feat: add Workflows::MonthlyUpdateSummarizationWorkflowJob&quot;</span></span></code></pre></div>
+<h2 id="task-12-save-agents-chats-to-aichat-model">Task 12: Save agents
+chats to Ai:Chat model</h2>
+<ul class="task-list">
+<li><label><input type="checkbox" /><strong>Step 1: Add factories for
+Ai::* models</strong></label></li>
+</ul>
+<h2
+id="task-13-improve-spec-for-monthlyupdatesummarizationworkflow">Task
+13: Improve spec for MonthlyUpdateSummarizationWorkflow</h2>
+<p>It should mock raw http requests and check saving chat data in db</p>
+<ul class="task-list">
+<li><p><label><input type="checkbox" />Improve workflow
+spec</label></p></li>
+<li><p><label><input type="checkbox" />Remove agents specific specs (it
+tests library in general)</label></p></li>
+</ul>
+
+</body>
+</html>
