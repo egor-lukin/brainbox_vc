@@ -2,7 +2,7 @@ require 'rails_helper'
 
 RSpec.describe Startup, type: :model do
   describe "mentor associations" do
-    let(:mentor) { create(:user, :mentor) }
+    let(:mentor) { create(:user, :independent_mentor) }
     let(:startup) { create(:startup) }
 
     it "can have a mentor assigned" do

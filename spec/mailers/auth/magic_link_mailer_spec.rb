@@ -1,7 +1,7 @@
 require 'rails_helper'
 
 RSpec.describe Auth::MagicLinkMailer, type: :mailer do
-  let(:user) { create(:user, :mentor) }
+  let(:user) { create(:user, :independent_mentor) }
 
   describe "#magic_link" do
     let(:mail) { described_class.magic_link(user) }

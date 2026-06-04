@@ -1,7 +1,7 @@
 require 'rails_helper'
 
 RSpec.describe "Mentor::MonthlyUpdates", type: :request do
-  let(:mentor) { create(:user, :mentor) }
+  let(:mentor) { create(:user, :independent_mentor) }
   let(:founder) { create(:user) }
   let!(:startup) { create(:startup, user: founder, mentor: mentor) }
   let!(:monthly_update) { create(:monthly_update, startup: startup) }

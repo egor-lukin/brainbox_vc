@@ -9,7 +9,7 @@ RSpec.describe "Auth::MagicLinks", type: :request do
   end
 
   describe "POST /auth/magic_links" do
-    let!(:user) { create(:user, :mentor) }
+    let!(:user) { create(:user, :independent_mentor) }
 
     it "sends magic link email when user exists" do
       expect { post auth_magic_links_path, params: { email_address: user.email_address } }
@@ -28,7 +28,7 @@ RSpec.describe "Auth::MagicLinks", type: :request do
   end
 
   describe "GET /auth/magic_links/:token" do
-    let(:user) { create(:user, :mentor) }
+    let(:user) { create(:user, :independent_mentor) }
 
     it "signs in the user and redirects to root when token is valid" do
       token = user.generate_token_for(:magic_login)
