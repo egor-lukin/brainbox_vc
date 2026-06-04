@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_06_04_110807) do
+ActiveRecord::Schema[8.1].define(version: 2026_06_04_111358) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.bigint "blob_id", null: false
     t.datetime "created_at", null: false
@@ -127,6 +127,18 @@ ActiveRecord::Schema[8.1].define(version: 2026_06_04_110807) do
     t.index ["email_address"], name: "index_mentor_requests_on_email_address", unique: true
   end
 
+  create_table "mentor_suggestions", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.text "explanation", null: false
+    t.text "hypotheses", null: false
+    t.integer "mentor_id", null: false
+    t.integer "monthly_update_id", null: false
+    t.integer "score", null: false
+    t.datetime "updated_at", null: false
+    t.index ["mentor_id"], name: "index_mentor_suggestions_on_mentor_id"
+    t.index ["monthly_update_id"], name: "index_mentor_suggestions_on_monthly_update_id"
+  end
+
   create_table "monthly_updates", force: :cascade do |t|
     t.json "ai_hypothesys"
     t.json "ai_next_steps"
@@ -205,6 +217,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_06_04_110807) do
   add_foreign_key "ai_messages", "ai_tool_calls"
   add_foreign_key "ai_tool_calls", "ai_messages"
   add_foreign_key "mentor_cards", "users", column: "mentor_id"
+  add_foreign_key "mentor_suggestions", "monthly_updates"
+  add_foreign_key "mentor_suggestions", "users", column: "mentor_id"
   add_foreign_key "monthly_updates", "startups"
   add_foreign_key "sessions", "users"
   add_foreign_key "startup_requests", "users"
