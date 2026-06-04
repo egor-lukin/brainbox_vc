@@ -18,7 +18,7 @@ class SummarizationAgent
   end
 
   def run
-    chat = RubyLLM.chat
+    chat = Ai::Chat.create!(agent_type: :summary_agent)
     response = chat.with_schema(SCHEMA).ask(prompt)
     content = response.content
     {

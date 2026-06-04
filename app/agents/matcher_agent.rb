@@ -11,9 +11,9 @@ class MatcherAgent
     system_content = "You are a mentor matching assistant for a startup accelerator.\n\n" \
                      "Available mentors:\n#{mentor_list}"
 
-    chat = RubyLLM.chat
+    chat = Ai::Chat.create!(agent_type: :matcher_agent)
     chat.add_message(role: :system, content: system_content)
-    chat = chat.with_tool(SuggestMentor.new(monthly_update: @monthly_update))
+    chat = chat.with_tool(SuggestMentorTool.new(monthly_update: @monthly_update))
     chat.ask(<<~PROMPT)
       Find the best matching mentors for this startup hypothesis.
       Call the suggest_mentor tool up to 5 times, once for each of the best-matching mentors.

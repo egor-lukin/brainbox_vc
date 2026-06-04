@@ -1,6 +1,6 @@
 require 'rails_helper'
 
-RSpec.describe SuggestMentor do
+RSpec.describe SuggestMentorTool do
   let(:mentor) { create(:user, :mentor) }
   let(:monthly_update) { create(:monthly_update) }
   let(:tool) { described_class.new(monthly_update: monthly_update) }

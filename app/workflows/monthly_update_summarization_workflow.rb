@@ -17,6 +17,7 @@ class MonthlyUpdateSummarizationWorkflow
       ai_next_steps: result[:next_steps]
     )
 
+    # TODO parallelize
     Array(@monthly_update.ai_hypothesys).each do |hypothesis|
       MatcherAgent.new(hypothesis: hypothesis, monthly_update: @monthly_update).run
     end

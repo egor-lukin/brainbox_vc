@@ -1244,15 +1244,30 @@ module Workflows
 end
 ```
 
-- [ ] **Step 4: Run full test suite**
+- [-] **Step 4: Run full test suite**
 
 Run: `bundle exec rspec`
 Expected: All green, no regressions
 
-- [ ] **Step 5: Commit**
+- [-] **Step 5: Commit**
 
 ```bash
 git add app/jobs/workflows/monthly_update_summarization_workflow_job.rb \
         spec/jobs/workflows/monthly_update_summarization_workflow_job_spec.rb
 git commit -m "feat: add Workflows::MonthlyUpdateSummarizationWorkflowJob"
 ```
+
+
+## Task 12: Save agents chats to Ai:Chat model
+
+- [ ] **Step 1: Add factories for Ai::* models** 
+
+
+## Task 13: Improve spec for MonthlyUpdateSummarizationWorkflow
+
+It should mock raw http requests and check saving chat data in db
+
+- [ ] Improve workflow spec
+
+- [ ] Remove agents specific specs (it tests library in general)
+

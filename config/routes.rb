@@ -8,8 +8,8 @@ Rails.application.routes.draw do
   resources :mentor_requests, only: [ :new, :create ]
 
   namespace :mentor do
-    resources :startups, only: [:index, :show] do
-      resources :monthly_updates, only: [:index, :new, :create]
+    resources :startups, only: [ :index, :show ] do
+      resources :monthly_updates, only: [ :index, :new, :create ]
     end
   end
 

@@ -1,4 +1,4 @@
-class SuggestMentor < RubyLLM::Tool
+class SuggestMentorTool < RubyLLM::Tool
   description "Suggest a mentor for a startup hypothesis based on expertise match"
 
   param :mentor_id, type: :integer, desc: "The mentor's user ID"
