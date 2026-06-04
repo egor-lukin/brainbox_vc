@@ -62,6 +62,10 @@ group :development do
   gem "web-console"
 
   gem "webmock"
+
+  gem "letter_opener"
+
+  gem 'letter_opener_web', '~> 3.0'
 end
 
 group :test do

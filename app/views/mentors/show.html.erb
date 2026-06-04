@@ -1,0 +1,24 @@
+<h1>Join as a Mentor</h1>
+
+<% if notice %>
+  <p><%= notice %></p>
+<% end %>
+
+<%= form_with url: mentor_path, scope: :user do |f| %>
+  <div>
+    <%= f.label :first_name %>
+    <%= f.text_field :first_name, required: true %>
+  </div>
+
+  <div>
+    <%= f.label :last_name %>
+    <%= f.text_field :last_name, required: true %>
+  </div>
+
+  <div>
+    <%= f.label :email_address, "Email" %>
+    <%= f.email_field :email_address, required: true %>
+  </div>
+
+  <%= f.submit "Register as Mentor" %>
+<% end %>
