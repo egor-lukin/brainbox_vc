@@ -1,7 +1,9 @@
 module Workflows
   class MonthlyUpdateSummarizationWorkflowJob < ApplicationJob
     def perform(monthly_update_id)
-      # implemented in Task 11
+      MonthlyUpdateSummarizationWorkflow.new(
+        monthly_update: MonthlyUpdate.find(monthly_update_id)
+      ).run
     end
   end
 end
