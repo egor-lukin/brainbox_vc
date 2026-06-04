@@ -10,9 +10,9 @@ class User < ApplicationRecord
 
   normalizes :email_address, with: ->(e) { e.strip.downcase }
 
-  validates :first_name, :last_name, presence: true, if: :mentor?
+  validates :first_name, :last_name, presence: true, if: -> { independent_mentor? || partner_mentor? }
 
-  enum :role, { founder: "founder", mentor: "mentor" }
+  enum :role, { founder: "founder", independent_mentor: "independent_mentor", partner_mentor: "partner_mentor" }
 
   enum :confirmation_status, { not_approved: "not_approved", approved: "approved" }, default: :not_approved
 
