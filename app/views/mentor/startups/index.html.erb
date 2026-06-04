@@ -1,0 +1,4 @@
+<h1>My Startups</h1>
+<% @startups.each do |startup| %>
+  <p><%= link_to startup.name, mentor_startup_path(startup) %></p>
+<% end %>
