@@ -10,21 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_06_04_170018) do
-  create_table "active_admin_comments", force: :cascade do |t|
-    t.integer "author_id"
-    t.string "author_type"
-    t.text "body"
-    t.datetime "created_at", null: false
-    t.string "namespace"
-    t.integer "resource_id"
-    t.string "resource_type"
-    t.datetime "updated_at", null: false
-    t.index ["author_type", "author_id"], name: "index_active_admin_comments_on_author"
-    t.index ["namespace"], name: "index_active_admin_comments_on_namespace"
-    t.index ["resource_type", "resource_id"], name: "index_active_admin_comments_on_resource"
-  end
-
+ActiveRecord::Schema[8.1].define(version: 2026_06_05_094620) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.bigint "blob_id", null: false
     t.datetime "created_at", null: false
@@ -188,8 +174,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_06_04_170018) do
     t.string "stage"
     t.string "status", default: "not_sent", null: false
     t.datetime "updated_at", null: false
-    t.integer "user_id", null: false
-    t.index ["user_id"], name: "index_startup_requests_on_user_id"
   end
 
   create_table "startups", force: :cascade do |t|
@@ -218,7 +202,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_06_04_170018) do
     t.string "email_address", null: false
     t.string "first_name"
     t.string "last_name"
-    t.string "mentor_matcher_status"
+    t.string "mentor_matcher_status", default: "not_participated", null: false
     t.string "password_digest", null: false
     t.string "role", default: "founder", null: false
     t.datetime "updated_at", null: false
@@ -237,7 +221,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_06_04_170018) do
   add_foreign_key "mentor_suggestions", "users", column: "mentor_id"
   add_foreign_key "monthly_updates", "startups"
   add_foreign_key "sessions", "users"
-  add_foreign_key "startup_requests", "users"
   add_foreign_key "startups", "startup_requests"
   add_foreign_key "startups", "users"
   add_foreign_key "startups", "users", column: "mentor_id"

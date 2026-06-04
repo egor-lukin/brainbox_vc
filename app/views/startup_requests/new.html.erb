@@ -1,2 +1,3 @@
-<h1><%= t("startup_requests.new.title") %></h1>
-<%= render "startup_requests/form", startup_request: @startup_request %>
+<%= turbo_frame_tag :startup_request do %>
+    <%= render "startup_requests/form", startup_request: @startup_request %>
+<% end %>

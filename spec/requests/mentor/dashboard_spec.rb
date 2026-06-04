@@ -4,7 +4,7 @@ RSpec.describe "Mentor::Dashboard", type: :request do
   describe "GET /mentor/dashboard" do
     it "redirects unauthenticated users to sign in" do
       get mentor_dashboard_path
-      expect(response).to redirect_to(new_session_path)
+      expect(response).to redirect_to(login_path)
     end
 
     it "redirects founder users to root" do
