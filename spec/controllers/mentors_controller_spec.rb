@@ -8,7 +8,7 @@ RSpec.describe "Mentors", type: :request do
     end
 
     it "redirects to profile when user is already signed in" do
-      user = create(:user, :mentor)
+      user = create(:user, :independent_mentor)
       sign_in(user)
       get mentor_path
       expect(response).to redirect_to(profile_path)
@@ -26,10 +26,10 @@ RSpec.describe "Mentors", type: :request do
       }
     end
 
-    it "creates a user with mentor role and not_approved status" do
+    it "creates a user with independent_mentor role and not_approved status" do
       post mentor_path, params: valid_params
       user = User.last
-      expect(user.role).to eq("mentor")
+      expect(user.role).to eq("independent_mentor")
       expect(user.confirmation_status).to eq("not_approved")
     end
 
