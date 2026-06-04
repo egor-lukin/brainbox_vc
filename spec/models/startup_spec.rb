@@ -23,4 +23,12 @@ RSpec.describe Startup, type: :model do
       expect(startup.mentor_matcher).to be_nil
     end
   end
+
+  describe "monthly updates" do
+    it "has many monthly updates" do
+      assoc = Startup.reflect_on_association(:monthly_updates)
+      expect(assoc).not_to be_nil
+      expect(assoc.macro).to eq(:has_many)
+    end
+  end
 end

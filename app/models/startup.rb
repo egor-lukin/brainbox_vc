@@ -11,6 +11,8 @@ class Startup < ApplicationRecord
   enum :tracking_status, { created: "created", ai_reviewed: "ai_reviewed",
                            reviewed: "reviewed", mentor_assigned: "mentor_assigned" }
 
+  has_many :monthly_updates, dependent: :destroy
+
   store_accessor :request_data, :team_users, :round, :assessment, :goal,
                                 :mrr, :clients_count, :main_question
 
