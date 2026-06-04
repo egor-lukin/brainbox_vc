@@ -14,10 +14,14 @@ Rails.application.routes.draw do
     resources :magic_links, only: [ :new, :create, :show ], param: :token
   end
 
-  namespace :mentor do
+  namespace :partner do
     resources :startups, only: [ :index, :show ] do
       resources :monthly_updates, only: [ :index, :new, :create ]
     end
+  end
+
+  namespace :mentor do
+    resource :dashboard, only: [ :show ]
   end
 
   get "up" => "rails/health#show", as: :rails_health_check

@@ -1,4 +1,4 @@
-class Mentor::StartupsController < Mentor::BaseController
+class Partner::StartupsController < Partner::BaseController
   def index
     @startups = Current.session.user.mentored_startups
   end
