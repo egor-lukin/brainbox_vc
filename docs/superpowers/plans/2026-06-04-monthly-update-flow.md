@@ -225,9 +225,9 @@ class CreateMentorSuggestions < ActiveRecord::Migration[8.1]
     create_table :mentor_suggestions do |t|
       t.references :monthly_update, null: false, foreign_key: true
       t.references :mentor, null: false, foreign_key: { to_table: :users }
-      t.text :hypotheses
-      t.text :explanation
-      t.integer :score
+      t.text :hypotheses, null: false
+      t.text :explanation, null: false
+      t.integer :score, null: false
 
       t.timestamps
     end
@@ -245,7 +245,7 @@ class MentorSuggestion < ApplicationRecord
   belongs_to :monthly_update
   belongs_to :mentor, class_name: "User"
 
-  validates :score, numericality: { in: 0..100 }, allow_nil: true
+  validates :score, numericality: { in: 0..100 }
 end
 ```
 

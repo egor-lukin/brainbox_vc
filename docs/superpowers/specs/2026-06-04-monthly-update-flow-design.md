@@ -106,9 +106,8 @@ app/
 Thin wrapper:
 ```ruby
 def perform(monthly_update_id)
-  MonthlyUpdateSummarizationWorkflow.new(
-    MonthlyUpdate.find(monthly_update_id)
-  ).run
+  update = MonthlyUpdate.find(monthly_update_id)
+  MonthlyUpdateSummarizationWorkflow.new(update: update).run
 end
 ```
 
