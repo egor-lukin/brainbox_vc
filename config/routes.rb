@@ -18,7 +18,9 @@ Rails.application.routes.draw do
     resources :mentors, only: [ :index, :show ]
 
     resources :startups, only: [ :index, :show ] do
-      resources :monthly_updates, only: [ :index, :new, :create, :show ]
+      resources :monthly_updates, only: [ :index, :new, :create, :show ] do
+        resource :transcripts, only: [ :show ]
+      end
     end
   end
 

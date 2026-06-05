@@ -1,5 +1,6 @@
 class Partner::MonthlyUpdatesController < Partner::BaseController
-  before_action :set_startup
+  before_action :set_startup, except: [ :create ]
+  before_action :set_my_startup, only: [ :create ]
 
   def index
     @monthly_updates = @startup.monthly_updates.includes(:mentor_suggestions).order(created_at: :desc)
@@ -33,7 +34,13 @@ class Partner::MonthlyUpdatesController < Partner::BaseController
   private
 
   def set_startup
-    @startup = Current.session.user.mentored_startups.find(params[:startup_id])
+    @startup = Startup.find(params[:startup_id])
+  rescue ActiveRecord::RecordNotFound
+    head :not_found
+  end
+
+  def set_my_startup
+    @startup = current_user.mentored_startups.find(params[:startup_id])
   rescue ActiveRecord::RecordNotFound
     head :not_found
   end
