@@ -1,5 +1,5 @@
-<% content_for :eyebrow, "Portfolio" %>
-<% content_for :page_title, "Startups" %>
+<% content_for :eyebrow, t(".eyebrow") %>
+<% content_for :page_title, t(".title") %>
 
 <div class="flex flex-col gap-12">
   <% @startups.each do |startup| %>

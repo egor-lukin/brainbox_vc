@@ -1,7 +1,7 @@
-<% content_for :eyebrow, "Startup" %>
+<% content_for :eyebrow, t(".eyebrow") %>
 <% content_for :page_title, @startup.name %>
 <% content_for :header_actions do %>
-  <%= link_to "View Monthly Updates →", partner_startup_monthly_updates_path(@startup), class: "btn btn-primary" %>
+  <%= link_to t(".view_updates"), partner_startup_monthly_updates_path(@startup), class: "btn btn-primary" %>
 <% end %>
 
 <div class="card flex-col gap-16">
@@ -20,19 +20,19 @@
     <div class="flex flex-col gap-12">
       <% if @startup.goal.present? %>
         <div>
-          <p class="eyebrow">Goal</p>
+          <p class="eyebrow"><%= t(".goal") %></p>
           <p class="hint"><%= @startup.goal %></p>
         </div>
       <% end %>
       <% if @startup.main_question.present? %>
         <div>
-          <p class="eyebrow">Main question</p>
+          <p class="eyebrow"><%= t(".main_question") %></p>
           <p class="hint"><%= @startup.main_question %></p>
         </div>
       <% end %>
       <% if @startup.assessment.present? %>
         <div>
-          <p class="eyebrow">Assessment</p>
+          <p class="eyebrow"><%= t(".assessment") %></p>
           <p class="hint"><%= @startup.assessment %></p>
         </div>
       <% end %>
@@ -41,13 +41,13 @@
     <div class="card-footer">
       <div class="flex gap-16 flex-wrap">
         <% if @startup.mrr.present? %>
-          <span class="hint">MRR: <strong><%= @startup.mrr %></strong></span>
+          <span class="hint"><%= t(".mrr") %>: <strong><%= @startup.mrr %></strong></span>
         <% end %>
         <% if @startup.clients_count.present? %>
-          <span class="hint">Clients: <strong><%= @startup.clients_count %></strong></span>
+          <span class="hint"><%= t(".clients") %>: <strong><%= @startup.clients_count %></strong></span>
         <% end %>
         <% if @startup.round.present? %>
-          <span class="hint">Round: <strong><%= @startup.round %></strong></span>
+          <span class="hint"><%= t(".round") %>: <strong><%= @startup.round %></strong></span>
         <% end %>
       </div>
       <% if @startup.site.present? %>
