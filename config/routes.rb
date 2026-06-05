@@ -31,5 +31,11 @@ Rails.application.routes.draw do
     resources :mentors, only: [ :index, :show ]
   end
 
+  namespace :admin do
+    resource :dashboard, only: [ :show ]
+    resources :startup_requests, only: [ :index, :show ]
+    resources :chats, only: [ :index, :show ]
+  end
+
   get "up" => "rails/health#show", as: :rails_health_check
 end
