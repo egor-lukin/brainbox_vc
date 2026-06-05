@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_06_05_094620) do
+ActiveRecord::Schema[8.1].define(version: 2026_06_05_161922) do
   create_table "active_admin_comments", force: :cascade do |t|
     t.integer "author_id"
     t.string "author_type"
@@ -120,9 +120,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_06_05_094620) do
     t.datetime "created_at", null: false
     t.string "current_position"
     t.text "expertise"
+    t.json "info", default: {}, null: false
     t.integer "mentor_id", null: false
     t.string "participation_format"
     t.string "recommended_by"
+    t.string "status", default: "pending", null: false
     t.datetime "updated_at", null: false
     t.index ["mentor_id"], name: "index_mentor_cards_on_mentor_id", unique: true
   end
