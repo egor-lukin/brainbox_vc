@@ -1,4 +1,15 @@
-<h1>My Startups</h1>
-<% @startups.each do |startup| %>
-  <p><%= link_to startup.name, partner_startup_path(startup) %></p>
-<% end %>
+<div class="page-wrapper">
+  <div class="mb-32">
+    <p class="eyebrow">Portfolio</p>
+    <h1 style="font-size: clamp(28px, 4vw, 44px); font-weight: 800;">My Startups</h1>
+  </div>
+
+  <div class="card-grid">
+    <% @startups.each do |startup| %>
+      <%= link_to partner_startup_path(startup), class: "card", style: "text-decoration:none; color:inherit;" do %>
+        <h4><%= startup.name %></h4>
+        <p style="font-size:13px;">View details →</p>
+      <% end %>
+    <% end %>
+  </div>
+</div>

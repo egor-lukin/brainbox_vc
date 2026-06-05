@@ -1,2 +1,13 @@
-<h1>Partner::Dashboard#show</h1>
-<p>Find me in app/views/partner/dashboard/show.html.erb</p>
+<div class="page-wrapper">
+  <div class="mb-32">
+    <p class="eyebrow">Partner Dashboard</p>
+    <h1 style="font-size: clamp(28px, 4vw, 44px); font-weight: 800;">Welcome back</h1>
+  </div>
+
+  <div class="flex gap-16 flex-wrap">
+    <a href="<%= partner_startups_path %>" class="card" style="flex:1; min-width:200px; text-decoration:none; color:inherit;">
+      <h4>My Startups</h4>
+      <p style="font-size:13px;">View and manage your portfolio companies.</p>
+    </a>
+  </div>
+</div>
