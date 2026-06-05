@@ -9,7 +9,7 @@
     <div class="flex-1">
       <div class="flex justify-between items-center gap-8 mb-4">
         <p class="mentor-name"><%= startup_name %></p>
-        <span class="tag <%= mentor_suggestion.score >= 70 ? 'tag-green' : 'tag-grey' %>">Score: <%= mentor_suggestion.score %></span>
+        <span class="tag <%= mentor_suggestion.score >= 70 ? 'tag-green' : 'tag-grey' %>"><%= t(".score", score: mentor_suggestion.score) %></span>
       </div>
       <p class="mentor-role"><%= mentor_suggestion.explanation %></p>
       <% if mentor_suggestion.hypotheses.present? %>
@@ -20,7 +20,7 @@
   <div class="card-footer">
     <span class="hint"><%= monthly_update.created_at.strftime("%B %Y") %></span>
     <div class="flex gap-8">
-      <%= link_to "View Mentor", mentor_mentor_path(mentor_suggestion.mentor), class: "btn btn-ghost" %>
+      <%= link_to t(".view_mentor"), mentor_mentor_path(mentor_suggestion.mentor), class: "btn btn-ghost" %>
     </div>
   </div>
 </div>

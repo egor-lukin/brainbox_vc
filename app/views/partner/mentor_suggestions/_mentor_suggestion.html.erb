@@ -9,7 +9,7 @@
     <div class="flex-1">
       <div class="flex justify-between items-center gap-8 mb-4">
         <p class="mentor-name"><%= startup_name %></p>
-        <span class="tag <%= mentor_suggestion.score >= 70 ? 'tag-green' : 'tag-grey' %>">Score: <%= mentor_suggestion.score %></span>
+        <span class="tag <%= mentor_suggestion.score >= 70 ? 'tag-green' : 'tag-grey' %>"><%= t(".score", score: mentor_suggestion.score) %></span>
       </div>
       <p class="mentor-role"><%= mentor_suggestion.explanation %></p>
       <% if mentor_suggestion.hypotheses.present? %>
@@ -20,9 +20,9 @@
   <div class="card-footer">
     <span class="hint"><%= monthly_update.created_at.strftime("%B %Y") %></span>
     <div class="flex gap-8">
-      <%= link_to "View Mentor", partner_mentor_path(mentor_suggestion.mentor), class: "btn btn-ghost" %>
-      <%= link_to "View Startup", partner_startup_path(startup), class: "btn btn-ghost" %>
-      <%= link_to "View Update →", partner_startup_monthly_update_path(startup, monthly_update), class: "btn btn-primary" %>
+      <%= link_to t(".view_mentor"), partner_mentor_path(mentor_suggestion.mentor), class: "btn btn-ghost" %>
+      <%= link_to t(".view_startup"), partner_startup_path(startup), class: "btn btn-ghost" %>
+      <%= link_to t(".view_update"), partner_startup_monthly_update_path(startup, monthly_update), class: "btn btn-primary" %>
     </div>
   </div>
 </div>

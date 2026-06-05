@@ -13,7 +13,7 @@
         <p class="mentor-name"><%= startup.name %></p>
         <div class="flex gap-8">
           <% if startup.mentor == current_user %>
-            <span class="tag tag-red">My startup</span>
+            <span class="tag tag-red"><%= t(".my_startup") %></span>
           <% end %>
           <span class="tag tag-grey"><%= startup.stage&.humanize %></span>
           <span class="tag <%= status_tag %>"><%= startup.tracking_status.humanize %></span>
@@ -28,13 +28,13 @@
           <span class="tag tag-grey">MRR: <%= startup.mrr %></span>
         <% end %>
         <% if startup.clients_count.present? %>
-          <span class="tag tag-grey"><%= startup.clients_count %> clients</span>
+          <span class="tag tag-grey"><%= startup.clients_count %> <%= t(".clients") %></span>
         <% end %>
       </div>
     </div>
   </div>
   <div class="card-footer">
-    <span class="hint"><%= startup.monthly_updates.count %> monthly update<%= "s" if startup.monthly_updates.count != 1 %></span>
-    <%= link_to "View Startup →", partner_startup_path(startup), class: "btn btn-primary" %>
+    <span class="hint"><%= t(".monthly_updates_count", count: startup.monthly_updates.count) %></span>
+    <%= link_to t(".view_startup"), partner_startup_path(startup), class: "btn btn-primary" %>
   </div>
 </div>
