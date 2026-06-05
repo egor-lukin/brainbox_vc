@@ -6,7 +6,24 @@ FactoryBot.define do
     industry { "saas" }
     stage { "pre_seed" }
     status { "not_sent" }
-    request_data { {} }
+    request_data do
+      {
+        "founder_name" => "Ivan Ivanov",
+        "age" => "30",
+        "city" => "Moscow",
+        "strengths" => "product, sales",
+        "achievements" => "grew MRR to 100k",
+        "current_results" => "MVP launched",
+        "help_needed" => "mentorship",
+        "team_users" => "Alice, Bob",
+        "round" => "1M",
+        "assessment" => "10M",
+        "goal" => "Expand to EU",
+        "mrr" => "50000",
+        "clients_count" => "100",
+        "main_question" => "How to scale?"
+      }
+    end
 
     trait :with_all_fields do
       request_data do

@@ -77,7 +77,7 @@ ru:
   activerecord:
     errors:
       models:
-        startup:
+        startup_request:
           attributes:
             team_users:
               blank: "не может быть пустым"

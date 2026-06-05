@@ -36,7 +36,7 @@ RSpec.describe "StartupRequests", type: :request do
         achievements: "grew MRR to 100k",
         current_results: "MVP launched",
         help_needed: "mentorship",
-        team_users: [ { first_name: "Ivan", last_name: "Ivanov" } ],
+        team_users: "Ivan Ivanov",
         round: "1M",
         assessment: "10M",
         goal: "Expand to EU",

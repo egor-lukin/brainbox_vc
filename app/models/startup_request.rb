@@ -13,6 +13,7 @@ class StartupRequest < ApplicationRecord
     :team_users, :round, :assessment, :goal,
     :mrr, :clients_count, :main_question
 
+  validates :name, :description, :industry, presence: true
   validates :founder_name, :age, :city, :strengths, :achievements,
             :current_results, :help_needed, presence: true
   validates :team_users, :round, :assessment, :goal,

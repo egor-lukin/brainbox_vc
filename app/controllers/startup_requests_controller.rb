@@ -23,7 +23,7 @@ class StartupRequestsController < ApplicationController
       :achievements, :experience_years, :launch_date,
       :team_size, :is_part_time, :current_results, :help_needed,
       :round, :assessment, :goal, :mrr, :clients_count, :main_question,
-      team_users: [ :first_name, :last_name ]
+      :team_users
     )
   end
 end
