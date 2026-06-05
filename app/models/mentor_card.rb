@@ -31,7 +31,7 @@ class MentorCard < ApplicationRecord
 
   def completed?
     SCALAR_REQUIRED_FIELDS.all? { |f| send(f).present? } &&
-      ARRAY_REQUIRED_FIELDS.all? { |f| Array(send(f)).any? }
+      ARRAY_REQUIRED_FIELDS.all? { |f| Array(send(f)).reject(&:blank?).any? }
   end
 
   private

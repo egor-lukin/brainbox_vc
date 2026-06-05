@@ -10,7 +10,11 @@ class Mentor::MentorCardsController < Mentor::BaseController
     @mentor_card = Current.session.user.mentor_card ||
                    Current.session.user.build_mentor_card
     if @mentor_card.update(mentor_card_params)
-      redirect_to mentor_dashboard_path, notice: "Профиль сохранён."
+      if @mentor_card.completed?
+        redirect_to mentor_dashboard_path, notice: "Профиль сохранён."
+      else
+        redirect_to edit_mentor_mentor_card_path, notice: "Данные сохранены. Заполните оставшиеся поля."
+      end
     else
       render :edit, status: :unprocessable_entity
     end

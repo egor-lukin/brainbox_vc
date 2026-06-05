@@ -58,10 +58,26 @@ RSpec.describe "Mentor::MentorCards", type: :request do
       expect(card.city).to eq("SPb")
     end
 
-    it "redirects to dashboard after save" do
+    it "redirects to edit after a partial save" do
       patch mentor_mentor_card_path, params: {
         mentor_card: { full_name: "Ivan" }
       }
+      expect(response).to redirect_to(edit_mentor_mentor_card_path)
+    end
+
+    it "redirects to dashboard after completing the card" do
+      completed_params = {
+        full_name: "Ivan Petrov", age: "35", city: "Moscow",
+        current_role: "CEO", strengths: "Strategy",
+        achievements: "Built a team", entrepreneurship_years: "10",
+        top_industries: "SaaS", has_mentoring_experience: "true",
+        preferred_startup_industries: "B2B SaaS",
+        available_2h_monthly: "true", open_to_board: "false",
+        willing_to_invest: "false", interested_in_equity: "true",
+        superpower: "Team building",
+        preferred_stages: [ "seed" ], help_topics: [ "strategy" ]
+      }
+      patch mentor_mentor_card_path, params: { mentor_card: completed_params }
       expect(response).to redirect_to(mentor_dashboard_path)
     end
 

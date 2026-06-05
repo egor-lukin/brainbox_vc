@@ -103,6 +103,7 @@
 
       <div style="margin-bottom: 16px;">
         <p style="font-weight:600; margin-bottom:8px;">Стартапы на какой стадии вам наиболее интересны?</p>
+        <%= hidden_field_tag "mentor_card[preferred_stages][]", "" %>
         <% stages = ["idea", "pre-seed", "seed", "Series A", "growth"] %>
         <% stages.each do |stage| %>
           <label style="display:inline-flex; align-items:center; gap:6px; margin-right:12px; margin-bottom:8px;">
@@ -124,6 +125,7 @@
 
       <div style="margin-bottom: 0;">
         <p style="font-weight:600; margin-bottom:8px;">В каких темах интересно помогать фаундеру?</p>
+        <%= hidden_field_tag "mentor_card[help_topics][]", "" %>
         <% topics = ["strategy", "fundraising", "HR", "product", "sales", "legal", "marketing"] %>
         <% topics.each do |topic| %>
           <label style="display:inline-flex; align-items:center; gap:6px; margin-right:12px; margin-bottom:8px;">
