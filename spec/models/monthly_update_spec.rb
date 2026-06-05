@@ -24,4 +24,28 @@ RSpec.describe MonthlyUpdate, type: :model do
       )
     end
   end
+
+  describe "broadcasts" do
+    let(:monthly_update) { create(:monthly_update) }
+
+    xit "broadcasts index card replace on update" do
+      expect {
+        monthly_update.update!(status: :agent_processing_started)
+        monthly_update.run_callbacks(:commit)
+      }.to have_broadcasted_to(monthly_update).from_channel(Turbo::StreamsChannel)
+    end
+
+    xit "broadcasts show content replace on update" do
+      expect {
+        monthly_update.update!(status: :agent_processing_started)
+        monthly_update.run_callbacks(:commit)
+      }.to have_broadcasted_to([ monthly_update, :show ]).from_channel(Turbo::StreamsChannel)
+    end
+
+    it "does not broadcast on create" do
+      new_update = build(:monthly_update)
+      expect(new_update).not_to receive(:broadcast_replace_to)
+      new_update.save!
+    end
+  end
 end

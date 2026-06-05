@@ -6,69 +6,69 @@ end
   {
     role: :independent_mentor,
     email_address: "mentor1@test.com",
-    first_name: "Alice",
-    last_name: "Chen",
-    current_position: "Partner at Example Ventures",
+    first_name: "Алина",
+    last_name: "Чен",
+    current_position: "Партнёр в Example Ventures",
     participation_format: "time_on_equity",
-    expertise: "SaaS scaling and go-to-market strategy",
-    recommended_by: "John Doe"
+    expertise: "Масштабирование SaaS и стратегия выхода на рынок",
+    recommended_by: "Иван Иванов"
   },
   {
     role: :independent_mentor,
     email_address: "mentor2@test.com",
-    first_name: "Bob",
-    last_name: "Smith",
-    current_position: "CTO at FinCo",
+    first_name: "Борис",
+    last_name: "Смит",
+    current_position: "Технический директор в FinCo",
     participation_format: "time_and_money",
-    expertise: "Fintech infrastructure and API design",
-    recommended_by: "Jane Doe"
+    expertise: "Финтех-инфраструктура и проектирование API",
+    recommended_by: "Мария Петрова"
   },
   {
     role: :partner_mentor,
     email_address: "mentor3@test.com",
-    first_name: "Carol",
-    last_name: "Johnson",
-    current_position: "COO at Marketplace Inc",
+    first_name: "Карина",
+    last_name: "Джонсон",
+    current_position: "Операционный директор в Marketplace Inc",
     participation_format: "resources_on_equity",
-    expertise: "Marketplace dynamics and operations",
+    expertise: "Динамика маркетплейсов и операционное управление",
     recommended_by: nil,
     mentored_startups: [
       {
         founder_email: "founder1@test.com",
-        founder_first_name: "David",
-        founder_last_name: "Park",
+        founder_first_name: "Дмитрий",
+        founder_last_name: "Парков",
         name: "ShopFlow",
-        description: "B2B marketplace for retail supply chain",
+        description: "B2B маркетплейс для розничной цепочки поставок",
         industry: :marketplace,
         stage: :seed,
         site: "https://shopflow.io",
         request_data: {
           team_users: "3",
           round: "$500K",
-          assessment: "Strong product-market fit in retail vertical",
-          goal: "Expand to 50 enterprise clients",
+          assessment: "Хорошее соответствие продукта рынку в ритейл-вертикали",
+          goal: "Расширить до 50 корпоративных клиентов",
           mrr: "$12000",
           clients_count: "8",
-          main_question: "How to accelerate enterprise sales cycle?"
+          main_question: "Как ускорить цикл корпоративных продаж?"
         }
       },
       {
         founder_email: "founder2@test.com",
-        founder_first_name: "Maria",
-        founder_last_name: "Santos",
+        founder_first_name: "Мария",
+        founder_last_name: "Соколова",
         name: "EduBridge",
-        description: "Online platform connecting tutors with students",
+        description: "Онлайн-платформа для связи репетиторов с учениками",
         industry: :edtech,
         stage: :pre_seed,
         site: "https://edubridge.co",
         request_data: {
           team_users: "2",
           round: "$200K",
-          assessment: "Early traction with 500 active users",
-          goal: "Reach 5000 users in 6 months",
+          assessment: "Ранняя тракция с 500 активными пользователями",
+          goal: "Достичь 5000 пользователей за 6 месяцев",
           mrr: "$3000",
           clients_count: "150",
-          main_question: "Best strategy for tutor acquisition?"
+          main_question: "Лучшая стратегия привлечения репетиторов?"
         }
       }
     ]

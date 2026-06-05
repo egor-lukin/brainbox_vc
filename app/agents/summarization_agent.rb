@@ -3,11 +3,11 @@ class SummarizationAgent
   SCHEMA = {
     type: "object",
     properties: {
-      summary: { type: "string", description: "Overall summary of the monthly update" },
-      risks: { type: "array", items: { type: "string" }, description: "Identified risks" },
-      requests: { type: "array", items: { type: "string" }, description: "Requests from the startup" },
-      hypothesys: { type: "array", items: { type: "string" }, description: "Hypotheses identified in the update" },
-      next_steps: { type: "array", items: { type: "string" }, description: "Recommended next steps" }
+      summary: { type: "string", description: "Общее резюме ежемесячного обновления" },
+      risks: { type: "array", items: { type: "string" }, description: "Выявленные риски" },
+      requests: { type: "array", items: { type: "string" }, description: "Запросы от стартапа" },
+      hypothesys: { type: "array", items: { type: "string" }, description: "Гипотезы, выявленные в обновлении" },
+      next_steps: { type: "array", items: { type: "string" }, description: "Рекомендуемые следующие шаги" }
     },
     required: %w[summary risks requests hypothesys next_steps],
     additionalProperties: false
@@ -35,9 +35,9 @@ class SummarizationAgent
 
   def prompt
     <<~PROMPT
-      Analyze the following monthly startup update transcript and extract structured information.
+      Проанализируй следующий транскрипт ежемесячного обновления стартапа и извлеки структурированную информацию.
 
-      Transcript:
+      Транскрипт:
       #{@transcript}
     PROMPT
   end

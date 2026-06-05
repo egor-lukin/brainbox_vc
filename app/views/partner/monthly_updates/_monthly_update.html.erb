@@ -1,0 +1,166 @@
+<% processing = monthly_update.created? || monthly_update.agent_processing_started? %>
+<% status_class = case monthly_update.status
+   when "agent_processing_completed" then "tag-green"
+   when "agent_processing_started"   then "tag-blue"
+   else                                   "tag-grey"
+   end %>
+
+<div id="<%= dom_id(monthly_update, :show_content) %>">
+
+  <div class="flex items-center gap-12 mb-32">
+    <span class="tag <%= status_class %>"><%= monthly_update.status.humanize %></span>
+    <span style="font-size:12px; color:var(--text-3);"><%= monthly_update.created_at.strftime("%B %d, %Y") %></span>
+  </div>
+
+  <% if processing %>
+    <div style="display:flex; gap:32px; align-items:flex-start;">
+      <div style="width:28%; min-width:180px;">
+        <div class="card">
+          <div class="skeleton-line" style="width:55%; height:11px; margin-bottom:14px;"></div>
+          <div class="skeleton-line" style="width:80%; height:12px; margin-bottom:8px;"></div>
+          <div class="skeleton-line" style="width:65%; height:12px; margin-bottom:8px;"></div>
+          <div class="skeleton-line" style="width:70%; height:12px;"></div>
+        </div>
+      </div>
+      <div style="flex:1;" class="flex flex-col gap-24">
+        <div class="card">
+          <div class="skeleton-line" style="width:30%; height:11px; margin-bottom:16px;"></div>
+          <div class="skeleton-line" style="width:100%; height:14px; margin-bottom:8px;"></div>
+          <div class="skeleton-line" style="width:90%; height:14px; margin-bottom:8px;"></div>
+          <div class="skeleton-line" style="width:75%; height:14px;"></div>
+        </div>
+        <div class="card">
+          <div class="skeleton-line" style="width:25%; height:11px; margin-bottom:16px;"></div>
+          <div class="skeleton-line" style="width:100%; height:14px; margin-bottom:8px;"></div>
+          <div class="skeleton-line" style="width:85%; height:14px;"></div>
+        </div>
+        <div class="card">
+          <div class="skeleton-line" style="width:20%; height:11px; margin-bottom:16px;"></div>
+          <div class="skeleton-line" style="width:95%; height:14px; margin-bottom:8px;"></div>
+          <div class="skeleton-line" style="width:80%; height:14px;"></div>
+        </div>
+      </div>
+    </div>
+  <% else %>
+    <% summary_present  = monthly_update.ai_summary.present? %>
+    <% hypotheses       = Array(monthly_update.ai_hypothesys).compact.reject(&:blank?) %>
+    <% risks            = Array(monthly_update.ai_risks).compact.reject(&:blank?) %>
+    <% next_steps       = Array(monthly_update.ai_next_steps).compact.reject(&:blank?) %>
+    <% requests         = Array(monthly_update.ai_requests).compact.reject(&:blank?) %>
+    <% mentors_present  = monthly_update.mentor_suggestions.any? %>
+
+    <div style="display:flex; gap:32px; align-items:flex-start;">
+
+      <div style="width:28%; min-width:180px; position:sticky; top:80px;">
+        <div class="card">
+          <p class="eyebrow" style="margin-bottom:12px;">Contents</p>
+          <nav class="section-nav">
+            <% if summary_present %>
+              <a href="#summary" class="section-nav-link">Summary</a>
+            <% end %>
+            <% if hypotheses.any? %>
+              <a href="#hypothesis" class="section-nav-link">Hypothesis</a>
+            <% end %>
+            <% if risks.any? %>
+              <a href="#risks" class="section-nav-link">Risks</a>
+            <% end %>
+            <% if next_steps.any? %>
+              <a href="#next-steps" class="section-nav-link">Next Steps</a>
+            <% end %>
+            <% if requests.any? %>
+              <a href="#requests" class="section-nav-link">Requests</a>
+            <% end %>
+            <% if mentors_present %>
+              <a href="#mentors" class="section-nav-link">Suggested Mentors</a>
+            <% end %>
+          </nav>
+        </div>
+      </div>
+
+      <div style="flex:1;" class="flex flex-col gap-24">
+
+        <% if summary_present %>
+          <div id="summary" class="card">
+            <p class="eyebrow">Summary</p>
+            <p><%= markdown(monthly_update.ai_summary) %></p>
+          </div>
+        <% end %>
+
+        <% if hypotheses.any? %>
+          <div id="hypothesis" class="card">
+            <p class="eyebrow">Hypothesis</p>
+            <ul class="content-list">
+              <% hypotheses.each do |item| %>
+                <li><%= item %></li>
+              <% end %>
+            </ul>
+          </div>
+        <% end %>
+
+        <% if risks.any? %>
+          <div id="risks" class="card">
+            <p class="eyebrow">Risks</p>
+            <ul class="content-list">
+              <% risks.each do |item| %>
+                <li><%= item %></li>
+              <% end %>
+            </ul>
+          </div>
+        <% end %>
+
+        <% if next_steps.any? %>
+          <div id="next-steps" class="card">
+            <p class="eyebrow">Next Steps</p>
+            <ul class="content-list">
+              <% next_steps.each do |item| %>
+                <li><%= item %></li>
+              <% end %>
+            </ul>
+          </div>
+        <% end %>
+
+        <% if requests.any? %>
+          <div id="requests" class="card">
+            <p class="eyebrow">Requests from Startup</p>
+            <ul class="content-list">
+              <% requests.each do |item| %>
+                <li><%= item %></li>
+              <% end %>
+            </ul>
+          </div>
+        <% end %>
+
+        <% if mentors_present %>
+          <div id="mentors">
+            <div class="flex items-center gap-12 mb-16">
+              <p class="eyebrow" style="margin-bottom:0;">Suggested Mentors</p>
+              <span class="tag tag-blue"><%= monthly_update.mentor_suggestions.count %></span>
+            </div>
+            <div class="mentors-grid">
+              <% monthly_update.mentor_suggestions.includes(:mentor).each do |suggestion| %>
+                <% mentor = suggestion.mentor %>
+                <% mentor_name = [mentor.first_name, mentor.last_name].compact.join(" ").presence || mentor.email_address %>
+                <% initials = [mentor.first_name&.first, mentor.last_name&.first].compact.join %>
+                <div class="mentor-card">
+                  <div class="avatar"><%= initials %></div>
+                  <div style="flex:1; min-width:0;">
+                    <div class="flex items-center justify-between gap-8 mb-4">
+                      <p class="mentor-name" style="margin:0;"><%= mentor_name %></p>
+                      <span class="tag <%= suggestion.score >= 70 ? 'tag-green' : 'tag-grey' %>">Score: <%= suggestion.score %></span>
+                    </div>
+                    <p class="mentor-role"><%= suggestion.explanation %></p>
+                    <% if suggestion.hypotheses.present? %>
+                      <p style="font-size:12px; color:var(--text-3); line-height:1.55; margin:0;"><%= suggestion.hypotheses %></p>
+                    <% end %>
+                  </div>
+                </div>
+              <% end %>
+            </div>
+          </div>
+        <% end %>
+
+      </div>
+    </div>
+  <% end %>
+
+</div>

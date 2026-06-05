@@ -11,7 +11,7 @@ class SuggestMentorTool < RubyLLM::Tool
   end
 
   def execute(mentor_id:, hypothesis:, explanation:, score:)
-    mentor = User.independent_mentor.find(mentor_id)
+    mentor = User.suggested_mentors.find(mentor_id)
     @monthly_update.mentor_suggestions.create!(
       mentor: mentor,
       hypotheses: hypothesis,
