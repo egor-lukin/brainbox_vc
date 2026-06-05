@@ -33,7 +33,7 @@ label {
 
 /* ── FORM CARD WRAPPER ── */
 .form-card {
-  max-width: 480px; margin: 48px auto; padding: 36px;
+  max-width: 680px; margin: 48px auto; padding: 36px;
   background: var(--white); border: 1px solid var(--border);
   border-radius: var(--radius-lg); box-shadow: var(--shadow-md);
 }
@@ -58,3 +58,24 @@ label {
 }
 .form-errors p { color: #dc2626; font-size: 13px; margin-bottom: 4px; }
 .form-errors p:last-child { margin-bottom: 0; }
+
+/* ── REQUIRED INDICATOR ── */
+.form-required { color: #dc2626; margin-left: 2px; }
+
+/* ── FIELD HINT ── */
+.form-hint {
+  font-size: 12px; color: var(--text-3); margin-top: 2px;
+}
+
+/* ── CHECKBOX ROW ── */
+.form-check {
+  display: flex; align-items: center; gap: 10px;
+  margin-bottom: 16px;
+}
+.form-check input[type="checkbox"] {
+  width: 18px; height: 18px; flex-shrink: 0;
+  accent-color: var(--accent); cursor: pointer;
+}
+.form-check label {
+  margin-bottom: 0; font-size: 14px; color: var(--text); cursor: pointer;
+}

@@ -29,13 +29,20 @@ RSpec.describe "StartupRequests", type: :request do
         description: "description",
         industry: "saas",
         stage: "pre_seed",
-        team_users: [ { first_name: "Ivan", last_name: "Ivanov" } ],
-        round: 100,
-        assessment: 100,
-        goal: "money",
-        mrr: 100,
-        clients_count: 100,
-        main_question: "how to find investments"
+        founder_name: "Ivan Ivanov",
+        age: "30",
+        city: "Moscow",
+        strengths: "product",
+        achievements: "grew MRR to 100k",
+        current_results: "MVP launched",
+        help_needed: "mentorship",
+        team_users: "Ivan Ivanov",
+        round: "1M",
+        assessment: "10M",
+        goal: "Expand to EU",
+        mrr: "50000",
+        clients_count: "100",
+        main_question: "How to scale?"
       }
     }
 

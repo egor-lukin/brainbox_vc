@@ -7,42 +7,121 @@
     </div>
   <% end %>
 
-  <p class="eyebrow" style="margin-bottom:20px;"><%= t("startup_requests.form.basic_info") %></p>
+  <%# ── Section 1: О вас ── %>
+  <p class="eyebrow" style="margin-bottom:20px;"><%= t("startup_requests.form.about_you") %></p>
 
   <div class="form-group">
-    <%= f.label :name, t("startup_requests.form.name") %>
+    <%= f.label :founder_name do %>
+      <%= t("startup_requests.form.founder_name") %> <span class="form-required">*</span>
+    <% end %>
+    <%= f.text_field :founder_name %>
+  </div>
+  <div class="form-group">
+    <%= f.label :age do %>
+      <%= t("startup_requests.form.age") %> <span class="form-required">*</span>
+    <% end %>
+    <%= f.number_field :age, min: 10, max: 100 %>
+  </div>
+  <div class="form-group">
+    <%= f.label :city do %>
+      <%= t("startup_requests.form.city") %> <span class="form-required">*</span>
+    <% end %>
+    <%= f.text_field :city %>
+  </div>
+  <div class="form-group">
+    <%= f.label :previous_job, t("startup_requests.form.previous_job") %>
+    <%= f.text_field :previous_job, maxlength: 25 %>
+    <span class="form-hint"><%= t("startup_requests.form.hints.previous_job") %></span>
+  </div>
+  <div class="form-group">
+    <%= f.label :strengths do %>
+      <%= t("startup_requests.form.strengths") %> <span class="form-required">*</span>
+    <% end %>
+    <%= f.text_field :strengths, maxlength: 90 %>
+    <span class="form-hint"><%= t("startup_requests.form.hints.strengths") %></span>
+  </div>
+  <div class="form-group">
+    <%= f.label :achievements do %>
+      <%= t("startup_requests.form.achievements") %> <span class="form-required">*</span>
+    <% end %>
+    <%= f.text_area :achievements %>
+  </div>
+  <div class="form-group">
+    <%= f.label :experience_years, t("startup_requests.form.experience_years") %>
+    <%= f.number_field :experience_years, min: 0, max: 50 %>
+  </div>
+
+  <%# ── Section 2: О проекте ── %>
+  <p class="eyebrow" style="margin: 24px 0 20px;"><%= t("startup_requests.form.about_project") %></p>
+
+  <div class="form-group">
+    <%= f.label :name do %>
+      <%= t("startup_requests.form.name") %> <span class="form-required">*</span>
+    <% end %>
     <%= f.text_field :name %>
   </div>
   <div class="form-group">
     <%= f.label :site, t("startup_requests.form.site") %>
-    <%= f.text_field :site %>
+    <%= f.url_field :site, placeholder: "https://..." %>
   </div>
   <div class="form-group">
-    <%= f.label :description, t("startup_requests.form.description") %>
-    <%= f.text_area :description %>
+    <%= f.label :launch_date, t("startup_requests.form.launch_date") %>
+    <%= f.text_field :launch_date, placeholder: t("startup_requests.form.hints.launch_date") %>
   </div>
   <div class="form-group">
-    <%= f.label :industry, t("startup_requests.form.industry") %>
+    <%= f.label :industry do %>
+      <%= t("startup_requests.form.industry") %> <span class="form-required">*</span>
+    <% end %>
     <%= f.select :industry,
         StartupRequest.industries.keys.map { |k| [t("enums.industry.#{k}"), k] },
         { include_blank: true } %>
   </div>
+  <div class="form-group">
+    <%= f.label :description do %>
+      <%= t("startup_requests.form.description") %> <span class="form-required">*</span>
+    <% end %>
+    <%= f.text_area :description %>
+  </div>
+  <div class="form-group">
+    <%= f.label :team_size, t("startup_requests.form.team_size") %>
+    <%= f.number_field :team_size, min: 1 %>
+  </div>
+  <div class="form-check">
+    <%= f.check_box :is_part_time, checked_value: "true", unchecked_value: "false" %>
+    <%= f.label :is_part_time, t("startup_requests.form.is_part_time") %>
+  </div>
+
+  <%# ── Section 3: Результаты и потребности ── %>
+  <p class="eyebrow" style="margin: 24px 0 20px;"><%= t("startup_requests.form.results_and_needs") %></p>
+
+  <div class="form-group">
+    <%= f.label :current_results do %>
+      <%= t("startup_requests.form.current_results") %> <span class="form-required">*</span>
+    <% end %>
+    <%= f.text_area :current_results %>
+  </div>
+  <div class="form-group">
+    <%= f.label :help_needed do %>
+      <%= t("startup_requests.form.help_needed") %> <span class="form-required">*</span>
+    <% end %>
+    <%= f.text_area :help_needed %>
+  </div>
+  <div class="form-group">
+    <%= f.label :main_question do %>
+      <%= t("startup_requests.form.main_question") %> <span class="form-required">*</span>
+    <% end %>
+    <%= f.text_area :main_question %>
+  </div>
+
+  <%# ── Section 4: Инвестиции ── %>
+  <p class="eyebrow" style="margin: 24px 0 20px;"><%= t("startup_requests.form.investment") %></p>
+
   <div class="form-group">
     <%= f.label :stage, t("startup_requests.form.stage") %>
     <%= f.select :stage,
         StartupRequest.stages.keys.map { |k| [t("enums.stage.#{k}"), k] },
         { include_blank: true } %>
   </div>
-
-  <p class="eyebrow" style="margin: 24px 0 20px;"><%= t("startup_requests.form.team") %></p>
-
-  <div class="form-group">
-    <%= f.label :team_users, t("startup_requests.form.team_users") %>
-    <%= f.text_area :team_users %>
-  </div>
-
-  <p class="eyebrow" style="margin: 24px 0 20px;"><%= t("startup_requests.form.investment") %></p>
-
   <div class="form-group">
     <%= f.label :round, t("startup_requests.form.round") %>
     <%= f.text_field :round %>
@@ -66,9 +145,12 @@
     <%= f.label :clients_count, t("startup_requests.form.clients_count") %>
     <%= f.text_field :clients_count %>
   </div>
+
+  <p class="eyebrow" style="margin: 24px 0 20px;"><%= t("startup_requests.form.team") %></p>
+
   <div class="form-group">
-    <%= f.label :main_question, t("startup_requests.form.main_question") %>
-    <%= f.text_area :main_question %>
+    <%= f.label :team_users, t("startup_requests.form.team_users") %>
+    <%= f.text_area :team_users %>
   </div>
 
   <div class="flex gap-12 mt-24 flex-wrap">
