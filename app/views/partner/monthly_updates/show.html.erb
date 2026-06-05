@@ -1,7 +1,7 @@
-<% content_for :eyebrow, "Monthly Updates" %>
+<% content_for :eyebrow, t(".eyebrow") %>
 <% content_for :page_title, @startup.name %>
 <% content_for :header_actions do %>
-    <%= link_to "Full Transcript", partner_startup_monthly_update_transcripts_path(@startup, @monthly_update), class: "btn btn-primary" %>
+    <%= link_to t(".full_transcript"), partner_startup_monthly_update_transcripts_path(@startup, @monthly_update), class: "btn btn-primary" %>
 <% end %>
 
 <%= turbo_stream_from @monthly_update, :show %>

@@ -23,7 +23,7 @@
           <div class="skeleton-line" style="width:80px; height:12px;"></div>
           <div class="skeleton-line" style="width:60px; height:12px;"></div>
         </div>
-        <%= link_to "Open →", partner_startup_monthly_update_path(monthly_update.startup, monthly_update), class: "btn btn-primary" %>
+        <%= link_to t(".open"), partner_startup_monthly_update_path(monthly_update.startup, monthly_update), class: "btn btn-primary" %>
       </div>
     </div>
   <% else %>
@@ -48,22 +48,22 @@
     <div class="flex items-center justify-between gap-12" style="margin-top:<%= has_stats ? '0' : '16px' %>;">
       <div class="flex items-center gap-12 flex-wrap">
         <% if hyp_count > 0 %>
-          <span style="font-size:12px; color:var(--text-3);"><strong style="color:var(--text-2);"><%= hyp_count %></strong> Hypotheses</span>
+          <span style="font-size:12px; color:var(--text-3);"><strong style="color:var(--text-2);"><%= hyp_count %></strong> <%= t(".hypotheses", count: hyp_count) %></span>
         <% end %>
         <% if risk_count > 0 %>
-          <span style="font-size:12px; color:var(--text-3);"><strong style="color:var(--text-2);"><%= risk_count %></strong> Risks</span>
+          <span style="font-size:12px; color:var(--text-3);"><strong style="color:var(--text-2);"><%= risk_count %></strong> <%= t(".risks", count: risk_count) %></span>
         <% end %>
         <% if step_count > 0 %>
-          <span style="font-size:12px; color:var(--text-3);"><strong style="color:var(--text-2);"><%= step_count %></strong> Next Steps</span>
+          <span style="font-size:12px; color:var(--text-3);"><strong style="color:var(--text-2);"><%= step_count %></strong> <%= t(".next_steps", count: step_count) %></span>
         <% end %>
         <% if req_count > 0 %>
-          <span style="font-size:12px; color:var(--text-3);"><strong style="color:var(--text-2);"><%= req_count %></strong> Requests</span>
+          <span style="font-size:12px; color:var(--text-3);"><strong style="color:var(--text-2);"><%= req_count %></strong> <%= t(".requests", count: req_count) %></span>
         <% end %>
         <% if mentor_count > 0 %>
-          <span style="font-size:12px; color:var(--text-3);"><strong style="color:var(--text-2);"><%= mentor_count %></strong> Suggested Mentors</span>
+          <span style="font-size:12px; color:var(--text-3);"><strong style="color:var(--text-2);"><%= mentor_count %></strong> <%= t(".suggested_mentors", count: mentor_count) %></span>
         <% end %>
       </div>
-      <%= link_to "Open →", partner_startup_monthly_update_path(monthly_update.startup, monthly_update), class: "btn btn-primary" %>
+      <%= link_to t(".open"), partner_startup_monthly_update_path(monthly_update.startup, monthly_update), class: "btn btn-primary" %>
     </div>
   <% end %>
 </div>

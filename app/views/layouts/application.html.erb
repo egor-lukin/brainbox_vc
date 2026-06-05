@@ -27,12 +27,12 @@
         <div class="nav-spacer"></div>
         <div class="nav-links">
           <% if authenticated? %>
-            <%= link_to "Dashboard", dashboard_path(current_user), class: "nav-link" %>
-            <%= link_to "Mentors", mentor_path, class: "nav-link" %>
-            <%= button_to "Logout", session_path, method: :delete, class: "btn btn-ghost", form: { style: "display:inline" } %>
+            <%= link_to t(".nav.dashboard"), dashboard_path(current_user), class: "nav-link" %>
+            <%= link_to t(".nav.mentors"), mentor_path, class: "nav-link" %>
+            <%= button_to t(".nav.logout"), session_path, method: :delete, class: "btn btn-ghost", form: { style: "display:inline" } %>
           <% else %>
-            <%= link_to "Mentors", mentor_path, class: "nav-link" %>
-            <%= link_to "Login", login_path, class: "btn btn-primary" %>
+            <%= link_to t(".nav.mentors"), mentor_path, class: "nav-link" %>
+            <%= link_to t(".nav.login"), login_path, class: "btn btn-primary" %>
           <% end %>
         </div>
       </nav>

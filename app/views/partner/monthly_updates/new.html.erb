@@ -1,15 +1,15 @@
 <% content_for :eyebrow, @startup.name %>
-<% content_for :page_title, "New Monthly Update" %>
+<% content_for :page_title, t(".title") %>
 <% content_for :header_actions do %>
-  <%= link_to "Back", partner_startup_monthly_updates_path, class: "btn btn-primary" %>
+  <%= link_to t(".back"), partner_startup_monthly_updates_path, class: "btn btn-primary" %>
 <% end %>
 
 <div class="card" style="max-width: 560px;">
   <%= form_with url: partner_startup_monthly_updates_path(@startup), multipart: true do |f| %>
     <div class="form-group">
-      <%= label_tag :transcript_file, "Upload transcript (.txt, max 5MB)" %>
+      <%= label_tag :transcript_file, t(".upload_label") %>
       <%= file_field_tag :transcript_file, accept: ".txt" %>
     </div>
-    <%= f.submit "Upload", class: "btn btn-primary mt-8" %>
+    <%= f.submit t(".upload"), class: "btn btn-primary mt-8" %>
   <% end %>
 </div>

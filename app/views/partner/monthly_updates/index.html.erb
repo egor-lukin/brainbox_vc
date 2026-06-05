@@ -1,14 +1,14 @@
-<% content_for :eyebrow, "Monthly Updates" %>
+<% content_for :eyebrow, t(".eyebrow") %>
 <% content_for :page_title, @startup.name %>
 <% content_for :header_actions do %>
   <% if @startup.my?(current_user) %>
-    <%= link_to "Add Update", new_partner_startup_monthly_update_path(@startup), class: "btn btn-primary" %>
+    <%= link_to t(".add_update"), new_partner_startup_monthly_update_path(@startup), class: "btn btn-primary" %>
   <% end %>
 <% end %>
 
 <% if @monthly_updates.empty? %>
   <div class="card text-center">
-    <p>No updates yet.</p>
+    <p><%= t(".no_updates") %></p>
   </div>
 <% else %>
   <div class="flex flex-col gap-16">

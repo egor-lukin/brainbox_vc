@@ -53,25 +53,25 @@
 
       <div style="width:28%; min-width:180px; position:sticky; top:80px;">
         <div class="card">
-          <p class="eyebrow" style="margin-bottom:12px;">Contents</p>
+          <p class="eyebrow" style="margin-bottom:12px;"><%= t(".contents") %></p>
           <nav class="section-nav">
             <% if summary_present %>
-              <a href="#summary" class="section-nav-link">Summary</a>
+              <a href="#summary" class="section-nav-link"><%= t(".summary") %></a>
             <% end %>
             <% if hypotheses.any? %>
-              <a href="#hypothesis" class="section-nav-link">Hypothesis</a>
+              <a href="#hypothesis" class="section-nav-link"><%= t(".hypothesis") %></a>
             <% end %>
             <% if risks.any? %>
-              <a href="#risks" class="section-nav-link">Risks</a>
+              <a href="#risks" class="section-nav-link"><%= t(".risks") %></a>
             <% end %>
             <% if next_steps.any? %>
-              <a href="#next-steps" class="section-nav-link">Next Steps</a>
+              <a href="#next-steps" class="section-nav-link"><%= t(".next_steps") %></a>
             <% end %>
             <% if requests.any? %>
-              <a href="#requests" class="section-nav-link">Requests</a>
+              <a href="#requests" class="section-nav-link"><%= t(".requests") %></a>
             <% end %>
             <% if mentors_present %>
-              <a href="#mentors" class="section-nav-link">Suggested Mentors</a>
+              <a href="#mentors" class="section-nav-link"><%= t(".suggested_mentors") %></a>
             <% end %>
           </nav>
         </div>
@@ -81,14 +81,14 @@
 
         <% if summary_present %>
           <div id="summary" class="card">
-            <p class="eyebrow">Summary</p>
+            <p class="eyebrow"><%= t(".summary") %></p>
             <p><%= markdown(monthly_update.ai_summary) %></p>
           </div>
         <% end %>
 
         <% if hypotheses.any? %>
           <div id="hypothesis" class="card">
-            <p class="eyebrow">Hypothesis</p>
+            <p class="eyebrow"><%= t(".hypothesis") %></p>
             <ul class="content-list">
               <% hypotheses.each do |item| %>
                 <li><%= item %></li>
@@ -99,7 +99,7 @@
 
         <% if risks.any? %>
           <div id="risks" class="card">
-            <p class="eyebrow">Risks</p>
+            <p class="eyebrow"><%= t(".risks") %></p>
             <ul class="content-list">
               <% risks.each do |item| %>
                 <li><%= item %></li>
@@ -110,7 +110,7 @@
 
         <% if next_steps.any? %>
           <div id="next-steps" class="card">
-            <p class="eyebrow">Next Steps</p>
+            <p class="eyebrow"><%= t(".next_steps") %></p>
             <ul class="content-list">
               <% next_steps.each do |item| %>
                 <li><%= item %></li>
@@ -121,7 +121,7 @@
 
         <% if requests.any? %>
           <div id="requests" class="card">
-            <p class="eyebrow">Requests from Startup</p>
+            <p class="eyebrow"><%= t(".requests") %></p>
             <ul class="content-list">
               <% requests.each do |item| %>
                 <li><%= item %></li>
@@ -133,7 +133,7 @@
         <% if mentors_present %>
           <div id="mentors">
             <div class="flex items-center gap-12 mb-16">
-              <p class="eyebrow" style="margin-bottom:0;">Suggested Mentors</p>
+              <p class="eyebrow" style="margin-bottom:0;"><%= t(".suggested_mentors") %></p>
               <span class="tag tag-blue"><%= monthly_update.mentor_suggestions.count %></span>
             </div>
             <div class="mentors-grid">

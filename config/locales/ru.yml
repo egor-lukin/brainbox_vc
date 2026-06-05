@@ -93,3 +93,248 @@ ru:
               blank: "не может быть пустым"
             main_question:
               blank: "не может быть пустым"
+  layouts:
+    admin:
+      nav:
+        dashboard: "Дашборд"
+        requests: "Заявки"
+        chats: "Чаты"
+        logout: "Выйти"
+        back: "← Назад"
+    mentor:
+      nav:
+        dashboard: "Дашборд"
+        requests: "Заявки"
+        mentors: "Менторы"
+        logout: "Выйти"
+        back: "← Назад"
+    partner:
+      nav:
+        dashboard: "Дашборд"
+        startups: "Стартапы"
+        requests: "Заявки"
+        mentors: "Менторы"
+        logout: "Выйти"
+        back: "← Назад"
+    application:
+      nav:
+        dashboard: "Дашборд"
+        mentors: "Менторы"
+        logout: "Выйти"
+        login: "Войти"
+  admin:
+    chats:
+      index:
+        title: "AI Чаты"
+        messages:
+          one: "сообщение"
+          few: "сообщения"
+          many: "сообщений"
+          other: "сообщений"
+        cost: "Стоимость"
+      show:
+        agent: "Агент"
+        created: "Создан"
+        total_cost: "Общая стоимость"
+        messages: "Сообщений"
+        tokens_in: "Вх"
+        tokens_out: "Исх"
+    dashboards:
+      show:
+        title: "Дашборд"
+        token_spent: "Потрачено токенов"
+        new_requests: "Новые заявки"
+    startup_requests:
+      index:
+        title: "Заявки стартапов"
+      show:
+        goal: "Цель"
+        main_question: "Главный вопрос"
+        assessment: "Оценка"
+        team: "Команда"
+        mrr: "MRR"
+        clients: "Клиенты"
+        round: "Раунд"
+  auth:
+    magic_links:
+      new:
+        title: "Войти по магической ссылке"
+        subtitle: "Мы отправим вам ссылку для мгновенного входа — без пароля."
+        email: "Email"
+        submit: "Отправить ссылку"
+  sessions:
+    new:
+      title: "Войти"
+      subtitle: "Введите данные для доступа к аккаунту."
+      email: "Email"
+      password: "Пароль"
+      submit: "Войти"
+      forgot_password: "Забыли пароль?"
+  home:
+    show:
+      badge: "Принимаем заявки от стартапов"
+      tagline: "Венчурный фонд, который инвестирует в людей — и подбирает ментора под каждый стартап индивидуально."
+      apply: "Подать заявку →"
+      become_mentor: "Стать ментором"
+  mentor:
+    dashboards:
+      show:
+        eyebrow: "Ментор"
+        title: "Кабинет ментора"
+        welcome: "Добро пожаловать в кабинет ментора. Здесь будут появляться подходящие стартапы."
+    mentor_cards:
+      edit:
+        eyebrow: "Ментор"
+        title: "Профиль ментора"
+        subtitle: "Заполните все поля, чтобы начать получать заявки от стартапов."
+        about_you: "О вас"
+        full_name: "Имя и Фамилия"
+        age: "Сколько вам лет?"
+        city: "В каком городе вы находитесь?"
+        professional_experience: "Профессиональный опыт"
+        current_role: "Чем вы занимаетесь сейчас? (должность и компания, до 25 знаков)"
+        strengths: "Ваши сильные стороны и ключевые компетенции (до 90 знаков)"
+        achievements: "Какими достижениями вы гордитесь?"
+        entrepreneurship_years: "Сколько лет вашему опыту предпринимательства?"
+        top_industries: "В каких отраслях у вас наибольший опыт? (до 90 знаков)"
+        mentoring_experience: "Опыт менторства"
+        has_mentoring_experience: "Был ли у вас опыт менторства?"
+        yes: "Да"
+        no: "Нет"
+        mentoring_experience_details: "Расскажите подробнее об опыте менторства"
+        startup_preferences: "Предпочтения по стартапам"
+        preferred_stages: "Стартапы на какой стадии вам наиболее интересны?"
+        preferred_startup_industries: "Стартапы в какой отрасли вам интересно консультировать?"
+        help_topics: "В каких темах интересно помогать фаундеру?"
+        commitments: "Готовность к участию"
+        available_2h_monthly: "Готовы зарезервировать 2 часа в месяц для созвонов?"
+        open_to_board: "Готовы дистанционно участвовать в Совете директоров?"
+        willing_to_invest: "Готовы инвестировать собственные средства в капитал фонда?"
+        investment_details: "Расскажите подробнее"
+        interested_in_equity: "Интересно ли увеличивать собственную долю в стартапе?"
+        superpower: "В чём сила?"
+        save: "Сохранить профиль"
+    mentors:
+      index:
+        eyebrow: "Сеть"
+        title: "Менторы"
+      mentor:
+        view_profile: "Смотреть профиль →"
+      show:
+        eyebrow: "Ментор"
+        back: "← Все менторы"
+        expertise: "Экспертиза"
+        recommended_by: "Рекомендован"
+    mentor_suggestions:
+      mentor_suggestion:
+        score: "Счёт: %{score}"
+        view_mentor: "Смотреть ментора"
+    requests:
+      index:
+        title: "Заявки"
+  mentors:
+    show:
+      title: "Стать ментором"
+      subtitle: "Поделитесь экспертизой с новым поколением фаундеров."
+      first_name: "Имя"
+      last_name: "Фамилия"
+      email: "Email"
+      submit: "Зарегистрироваться как ментор"
+  partner:
+    dashboards:
+      show:
+        eyebrow: "Кабинет партнёра"
+        title: "Добро пожаловать"
+    mentors:
+      index:
+        eyebrow: "Сеть"
+        title: "Менторы"
+      mentor:
+        view_profile: "Смотреть профиль →"
+      show:
+        eyebrow: "Ментор"
+        back: "← Все менторы"
+        expertise: "Экспертиза"
+        recommended_by: "Рекомендован"
+    mentor_suggestions:
+      mentor_suggestion:
+        score: "Счёт: %{score}"
+        view_mentor: "Смотреть ментора"
+        view_startup: "Смотреть стартап"
+        view_update: "Смотреть отчёт →"
+    monthly_updates:
+      index:
+        eyebrow: "Ежемесячные отчёты"
+        add_update: "Добавить отчёт"
+        no_updates: "Отчётов пока нет."
+      new:
+        title: "Новый ежемесячный отчёт"
+        back: "Назад"
+        upload_label: "Загрузить транскрипт (.txt, макс. 5МБ)"
+        upload: "Загрузить"
+      show:
+        eyebrow: "Ежемесячные отчёты"
+        full_transcript: "Полный транскрипт"
+      monthly_update:
+        contents: "Содержание"
+        summary: "Резюме"
+        hypothesis: "Гипотезы"
+        risks: "Риски"
+        next_steps: "Следующие шаги"
+        requests: "Запросы стартапа"
+        suggested_mentors: "Предложенные менторы"
+      short_monthly_update:
+        hypotheses:
+          one: "Гипотеза"
+          few: "Гипотезы"
+          many: "Гипотез"
+          other: "Гипотез"
+        risks:
+          one: "Риск"
+          few: "Риска"
+          many: "Рисков"
+          other: "Рисков"
+        next_steps:
+          one: "Шаг"
+          few: "Шага"
+          many: "Шагов"
+          other: "Шагов"
+        requests:
+          one: "Запрос"
+          few: "Запроса"
+          many: "Запросов"
+          other: "Запросов"
+        suggested_mentors:
+          one: "Ментор"
+          few: "Ментора"
+          many: "Менторов"
+          other: "Менторов"
+        open: "Открыть →"
+    requests:
+      index:
+        title: "Заявки"
+    startups:
+      index:
+        eyebrow: "Портфель"
+        title: "Стартапы"
+      startup:
+        my_startup: "Мой стартап"
+        clients: "кл."
+        monthly_updates_count:
+          one: "%{count} отчёт"
+          few: "%{count} отчёта"
+          many: "%{count} отчётов"
+          other: "%{count} отчётов"
+        view_startup: "Смотреть стартап →"
+      show:
+        eyebrow: "Стартап"
+        view_updates: "Ежемесячные отчёты →"
+        goal: "Цель"
+        main_question: "Главный вопрос"
+        assessment: "Оценка"
+        mrr: "MRR"
+        clients: "Клиенты"
+        round: "Раунд"
+    transcripts:
+      show:
+        title: "Транскрипт"

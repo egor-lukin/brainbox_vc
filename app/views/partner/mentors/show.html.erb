@@ -3,10 +3,10 @@
 <% initials = [@mentor.first_name&.first, @mentor.last_name&.first].compact.join.upcase %>
 <% role_tag = @mentor.partner_mentor? ? "tag-blue" : "tag-grey" %>
 
-<% content_for :eyebrow, "Mentor" %>
+<% content_for :eyebrow, t(".eyebrow") %>
 <% content_for :page_title, full_name %>
 <% content_for :header_actions do %>
-  <%= link_to "← All Mentors", partner_mentors_path, class: "btn btn-ghost" %>
+  <%= link_to t(".back"), partner_mentors_path, class: "btn btn-ghost" %>
 <% end %>
 
 <div class="card flex-col gap-16">
@@ -25,14 +25,14 @@
 
   <% if card&.expertise.present? %>
     <div>
-      <p class="eyebrow">Expertise</p>
+      <p class="eyebrow"><%= t(".expertise") %></p>
       <p class="hint"><%= card.expertise %></p>
     </div>
   <% end %>
 
   <% if card&.recommended_by.present? %>
     <div>
-      <p class="eyebrow">Recommended by</p>
+      <p class="eyebrow"><%= t(".recommended_by") %></p>
       <p class="hint"><%= card.recommended_by %></p>
     </div>
   <% end %>
