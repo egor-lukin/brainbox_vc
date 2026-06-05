@@ -1,0 +1,2 @@
+module Partner::TranscriptsHelper
+end

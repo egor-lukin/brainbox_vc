@@ -1,7 +1,9 @@
 <% content_for :eyebrow, "Monthly Updates" %>
 <% content_for :page_title, @startup.name %>
 <% content_for :header_actions do %>
-  <%= link_to "Add Update", new_partner_startup_monthly_update_path(@startup), class: "btn btn-primary" %>
+  <% if @startup.my?(current_user) %>
+    <%= link_to "Add Update", new_partner_startup_monthly_update_path(@startup), class: "btn btn-primary" %>
+  <% end %>
 <% end %>
 
 <% if @monthly_updates.empty? %>

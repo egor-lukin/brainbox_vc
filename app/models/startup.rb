@@ -18,4 +18,8 @@ class Startup < ApplicationRecord
 
   validates :team_users, :round, :assessment, :goal,
             :mrr, :clients_count, :main_question, presence: true
+
+  def my?(user)
+    mentor == user
+  end
 end
