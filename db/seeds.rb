@@ -1,5 +1,6 @@
 User.find_or_create_by!(email_address: "admin@test.com") do |u|
   u.password = "12345678"
+  u.role = "admin"
 end
 
 [

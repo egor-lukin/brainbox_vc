@@ -46,4 +46,11 @@ RSpec.describe User, type: :model do
       expect(user).to be_valid
     end
   end
+
+  describe "roles" do
+    it "allows admin role" do
+      user = build(:user, :admin)
+      expect(user.admin?).to be true
+    end
+  end
 end

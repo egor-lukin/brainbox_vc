@@ -1,0 +1,18 @@
+<% content_for :page_title, "AI Chats" %>
+
+<div class="flex flex-col gap-12">
+  <% @chats.each do |chat| %>
+    <%= link_to admin_chat_path(chat), style: "text-decoration:none" do %>
+      <div class="card flex items-center justify-between gap-16">
+        <div>
+          <strong><%= chat.agent_type.humanize %></strong>
+          <p class="hint mt-4"><%= chat.created_at.strftime("%b %d, %Y %H:%M") %></p>
+        </div>
+        <div class="flex gap-16 flex-wrap">
+          <span class="hint"><%= chat.ai_messages.size %> messages</span>
+          <span class="hint">Cost: <strong><%= chat.cost.total.to_f %></strong></span>
+        </div>
+      </div>
+    <% end %>
+  <% end %>
+</div>

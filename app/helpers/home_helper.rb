@@ -8,6 +8,10 @@ module HomeHelper
       return partner_dashboard_path
     end
 
+    if user.admin?
+      return admin_dashboard_path
+    end
+
     root_path
   end
 end

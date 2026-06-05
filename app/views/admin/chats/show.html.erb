@@ -1,0 +1,29 @@
+<% content_for :page_title, @chat.agent_type.humanize %>
+
+<div class="card mb-24">
+  <div class="flex gap-16 flex-wrap">
+    <span class="hint">Agent: <strong><%= @chat.agent_type.humanize %></strong></span>
+    <span class="hint">Created: <strong><%= @chat.created_at.strftime("%b %d, %Y %H:%M") %></strong></span>
+    <span class="hint">Total cost: <strong><%= @chat.cost.total.to_f %></strong></span>
+    <span class="hint">Messages: <strong><%= @chat.ai_messages.size %></strong></span>
+  </div>
+</div>
+
+<div class="flex flex-col gap-12">
+  <% @chat.ai_messages.each do |message| %>
+    <div class="card">
+      <div class="flex items-center justify-between mb-8">
+        <span class="tag tag-<%= message.role == 'assistant' ? 'blue' : 'grey' %>"><%= message.role.capitalize %></span>
+        <div class="flex gap-16">
+          <% if message.input_tokens.present? %>
+            <span class="hint">In: <%= message.input_tokens %></span>
+          <% end %>
+          <% if message.output_tokens.present? %>
+            <span class="hint">Out: <%= message.output_tokens %></span>
+          <% end %>
+        </div>
+      </div>
+      <p class="hint"><%= message.content %></p>
+    </div>
+  <% end %>
+</div>

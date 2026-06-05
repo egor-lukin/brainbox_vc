@@ -1,0 +1,19 @@
+<% content_for :page_title, "Startup Requests" %>
+
+<div class="card-grid">
+  <% @startup_requests.each do |req| %>
+    <%= link_to admin_startup_request_path(req), style: "text-decoration:none" do %>
+      <div class="card">
+        <div class="flex items-center justify-between mb-8">
+          <strong><%= req.name %></strong>
+          <span class="tag tag-<%= req.status == 'sent' ? 'green' : 'grey' %>"><%= req.status.humanize %></span>
+        </div>
+        <div class="tags">
+          <span class="tag tag-blue"><%= req.industry&.humanize %></span>
+          <span class="tag tag-grey"><%= req.stage&.humanize %></span>
+        </div>
+        <p class="hint mt-8"><%= req.created_at.strftime("%b %d, %Y") %></p>
+      </div>
+    <% end %>
+  <% end %>
+</div>

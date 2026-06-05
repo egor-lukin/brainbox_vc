@@ -14,5 +14,11 @@ FactoryBot.define do
     trait :partner_mentor do
       role { :partner_mentor }
     end
+
+    trait :admin do
+      role { :admin }
+      first_name { "Admin" }
+      last_name { "User" }
+    end
   end
 end
