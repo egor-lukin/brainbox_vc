@@ -1,0 +1,57 @@
+<% content_for :page_title, @startup_request.name %>
+
+<div class="card flex-col gap-16">
+  <div class="flex gap-8 flex-wrap">
+    <span class="tag tag-blue"><%= @startup_request.industry&.humanize %></span>
+    <span class="tag tag-grey"><%= @startup_request.stage&.humanize %></span>
+    <span class="tag tag-<%= @startup_request.status == 'sent' ? 'green' : 'grey' %>"><%= @startup_request.status.humanize %></span>
+  </div>
+
+  <% if @startup_request.description.present? %>
+    <p class="mentor-role"><%= @startup_request.description %></p>
+  <% end %>
+
+  <div class="flex flex-col gap-12">
+    <% if @startup_request.goal.present? %>
+      <div>
+        <p class="eyebrow">Goal</p>
+        <p class="hint"><%= @startup_request.goal %></p>
+      </div>
+    <% end %>
+    <% if @startup_request.main_question.present? %>
+      <div>
+        <p class="eyebrow">Main Question</p>
+        <p class="hint"><%= @startup_request.main_question %></p>
+      </div>
+    <% end %>
+    <% if @startup_request.assessment.present? %>
+      <div>
+        <p class="eyebrow">Assessment</p>
+        <p class="hint"><%= @startup_request.assessment %></p>
+      </div>
+    <% end %>
+    <% if @startup_request.team_users.present? %>
+      <div>
+        <p class="eyebrow">Team</p>
+        <p class="hint"><%= @startup_request.team_users %></p>
+      </div>
+    <% end %>
+  </div>
+
+  <div class="card-footer">
+    <div class="flex gap-16 flex-wrap">
+      <% if @startup_request.mrr.present? %>
+        <span class="hint">MRR: <strong><%= @startup_request.mrr %></strong></span>
+      <% end %>
+      <% if @startup_request.clients_count.present? %>
+        <span class="hint">Clients: <strong><%= @startup_request.clients_count %></strong></span>
+      <% end %>
+      <% if @startup_request.round.present? %>
+        <span class="hint">Round: <strong><%= @startup_request.round %></strong></span>
+      <% end %>
+    </div>
+    <% if @startup_request.site.present? %>
+      <%= link_to @startup_request.site, @startup_request.site, class: "btn btn-ghost", target: "_blank", rel: "noopener" %>
+    <% end %>
+  </div>
+</div>
