@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title><%= content_for(:title) || "Brainbox VC Admin" %></title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="application-name" content="Brainbox VC">
+    <meta name="mobile-web-app-capable" content="yes">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+    <%= yield :head %>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Geologica:wght@400;500;600;700;900&display=swap" rel="stylesheet">
+    <link rel="icon" href="/icon.png" type="image/png">
+    <link rel="icon" href="/icon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/icon.png">
+    <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
+    <%= javascript_importmap_tags %>
+  </head>
+  <body>
+    <header>
+      <nav class="nav">
+        <%= link_to root_path, class: "nav-logo" do %>
+          BrainBox <span class="accent">VC</span> <span style="font-size:11px;color:var(--text-3)">admin</span>
+        <% end %>
+        <div class="nav-spacer"></div>
+        <div class="nav-links">
+          <%= link_to "Dashboard", admin_dashboard_path, class: "nav-link" %>
+          <%= link_to "Requests", admin_startup_requests_path, class: "nav-link" %>
+          <%= link_to "Chats", admin_chats_path, class: "nav-link" %>
+          <%= button_to "Logout", session_path, method: :delete, class: "btn btn-ghost", form: { style: "display:inline" } %>
+        </div>
+      </nav>
+    </header>
+    <div class="page-wrapper">
+      <% if content_for?(:page_title) %>
+        <div class="flex items-center justify-between mb-32 flex-wrap gap-16">
+          <div>
+            <a href="javascript:history.back()" class="back-link">← Back</a>
+            <h1 style="font-size: clamp(28px, 4vw, 44px); font-weight: 800;"><%= yield :page_title %></h1>
+          </div>
+          <%= yield :header_actions %>
+        </div>
+      <% end %>
+
+      <%= yield %>
+    </div>
+  </body>
+</html>
