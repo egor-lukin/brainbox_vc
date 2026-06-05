@@ -9,7 +9,7 @@
           <p class="hint mt-4"><%= chat.created_at.strftime("%b %d, %Y %H:%M") %></p>
         </div>
         <div class="flex gap-16 flex-wrap">
-          <span class="hint"><%= chat.ai_messages.size %> <%= t(".messages") %></span>
+          <span class="hint"><%= chat.ai_messages.size %> <%= t(".messages", count: chat.ai_messages.size) %></span>
           <span class="hint"><%= t(".cost") %>: <strong><%= chat.cost.total.to_f %></strong></span>
         </div>
       </div>

@@ -126,7 +126,11 @@ ru:
     chats:
       index:
         title: "AI Чаты"
-        messages: "сообщений"
+        messages:
+          one: "сообщение"
+          few: "сообщения"
+          many: "сообщений"
+          other: "сообщений"
         cost: "Стоимость"
       show:
         agent: "Агент"
@@ -180,6 +184,7 @@ ru:
         welcome: "Добро пожаловать в кабинет ментора. Здесь будут появляться подходящие стартапы."
     mentor_cards:
       edit:
+        eyebrow: "Ментор"
         title: "Профиль ментора"
         subtitle: "Заполните все поля, чтобы начать получать заявки от стартапов."
         about_you: "О вас"
@@ -279,11 +284,31 @@ ru:
         requests: "Запросы стартапа"
         suggested_mentors: "Предложенные менторы"
       short_monthly_update:
-        hypotheses: "Гипотез"
-        risks: "Рисков"
-        next_steps: "Шагов"
-        requests: "Запросов"
-        suggested_mentors: "Менторов"
+        hypotheses:
+          one: "Гипотеза"
+          few: "Гипотезы"
+          many: "Гипотез"
+          other: "Гипотез"
+        risks:
+          one: "Риск"
+          few: "Риска"
+          many: "Рисков"
+          other: "Рисков"
+        next_steps:
+          one: "Шаг"
+          few: "Шага"
+          many: "Шагов"
+          other: "Шагов"
+        requests:
+          one: "Запрос"
+          few: "Запроса"
+          many: "Запросов"
+          other: "Запросов"
+        suggested_mentors:
+          one: "Ментор"
+          few: "Ментора"
+          many: "Менторов"
+          other: "Менторов"
         open: "Открыть →"
     requests:
       index:
