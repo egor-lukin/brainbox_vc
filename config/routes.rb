@@ -16,7 +16,7 @@ Rails.application.routes.draw do
     resource :dashboard, only: [ :show ]
 
     resources :startups, only: [ :index, :show ] do
-      resources :monthly_updates, only: [ :index, :new, :create ]
+      resources :monthly_updates, only: [ :index, :new, :create, :show ]
     end
   end
 

@@ -88,3 +88,45 @@
 /* ── GRID LAYOUTS ── */
 .mentors-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 14px; }
 .card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+
+/* ── SECTION NAV ── */
+.section-nav { display: flex; flex-direction: column; gap: 2px; }
+.section-nav-link {
+  font-size: 13px; font-weight: 500; color: var(--text-2);
+  text-decoration: none; padding: 8px 12px;
+  border-radius: var(--radius);
+  border-left: 2px solid transparent;
+  transition: background .15s, color .15s, border-color .15s;
+  display: block;
+}
+.section-nav-link:hover {
+  background: var(--accent-light); color: var(--accent);
+  border-left-color: var(--accent);
+}
+
+/* ── CONTENT LIST ── */
+.content-list {
+  list-style: none;
+  display: flex; flex-direction: column;
+  gap: 10px; margin: 0; padding: 0;
+}
+.content-list li {
+  display: flex; gap: 10px; align-items: flex-start;
+  font-size: 14px; line-height: 1.6; color: var(--text-2);
+}
+.content-list li::before {
+  content: ""; width: 6px; height: 6px; border-radius: 50%;
+  background: var(--accent); flex-shrink: 0; margin-top: 7px;
+}
+
+/* ── SKELETON ── */
+@keyframes skeleton-shimmer {
+  0%   { background-position: -400px 0; }
+  100% { background-position:  400px 0; }
+}
+.skeleton-line {
+  border-radius: var(--radius);
+  background: linear-gradient(90deg, var(--border) 25%, var(--bg) 50%, var(--border) 75%);
+  background-size: 800px 100%;
+  animation: skeleton-shimmer 1.5s infinite linear;
+}

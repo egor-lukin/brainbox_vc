@@ -75,3 +75,4 @@ group :test do
 end
 
 gem "ruby_llm", "~> 1.15"
+gem "redcarpet"

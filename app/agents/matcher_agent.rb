@@ -8,17 +8,17 @@ class MatcherAgent
     mentors = User.suggested_mentors.includes(:mentor_card)
     mentor_list = format_mentor_list(mentors)
 
-    system_content = "You are a mentor matching assistant for a startup accelerator.\n\n" \
-                     "Available mentors:\n#{mentor_list}"
+    system_content = "Ты помощник по подбору менторов для стартап-акселератора.\n\n" \
+                     "Доступные менторы:\n#{mentor_list}"
 
     chat = Ai::Chat.create!(agent_type: :matcher_agent)
     chat.add_message(role: :system, content: system_content)
     chat = chat.with_tool(SuggestMentorTool.new(monthly_update: @monthly_update))
     chat.ask(<<~PROMPT)
-      Find the best matching mentors for this startup hypothesis.
-      Call the suggest_mentor tool up to 5 times, once for each of the best-matching mentors.
+      Найди наиболее подходящих менторов для данной гипотезы стартапа.
+      Вызови инструмент suggest_mentor до 5 раз — по одному разу для каждого из лучших подходящих менторов.
 
-      Hypothesis: #{@hypothesis}
+      Гипотеза: #{@hypothesis}
     PROMPT
   end
 
