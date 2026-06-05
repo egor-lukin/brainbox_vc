@@ -26,7 +26,7 @@ end
   {
     role: :partner_mentor,
     email_address: "mentor3@test.com",
-    first_name: "Карина",
+    first_name: "Виктор",
     last_name: "Джонсон",
     current_position: "Операционный директор в Marketplace Inc",
     participation_format: "resources_on_equity",
@@ -57,6 +57,37 @@ end
         founder_first_name: "Мария",
         founder_last_name: "Соколова",
         name: "EduBridge",
+        description: "Онлайн-платформа для связи репетиторов с учениками",
+        industry: :edtech,
+        stage: :pre_seed,
+        site: "https://edubridge.co",
+        request_data: {
+          team_users: "2",
+          round: "$200K",
+          assessment: "Ранняя тракция с 500 активными пользователями",
+          goal: "Достичь 5000 пользователей за 6 месяцев",
+          mrr: "$3000",
+          clients_count: "150",
+          main_question: "Лучшая стратегия привлечения репетиторов?"
+        }
+      }
+    ]
+  },
+  {
+    role: :partner_mentor,
+    email_address: "mentor4@test.com",
+    first_name: "Иван",
+    last_name: "Семенов",
+    current_position: "Операционный директор в Ozon",
+    participation_format: "resources_on_equity",
+    expertise: "Динамика маркетплейсов и операционное управление",
+    recommended_by: nil,
+    mentored_startups: [
+      {
+        founder_email: "founder5@test.com",
+        founder_first_name: "Мария",
+        founder_last_name: "Васильева",
+        name: "Samolet",
         description: "Онлайн-платформа для связи репетиторов с учениками",
         industry: :edtech,
         stage: :pre_seed,

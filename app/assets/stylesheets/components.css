@@ -34,6 +34,7 @@
 .tag-blue { background: var(--accent-light); color: var(--accent); }
 .tag-grey { background: var(--bg); color: var(--text-2); border: 1px solid var(--border); }
 .tag-green { background: #dcfce7; color: #16a34a; }
+.tag-red { background: red; color: white; }
 
 /* ── AVATAR ── */
 .avatar {
