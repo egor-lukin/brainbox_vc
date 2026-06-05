@@ -14,6 +14,8 @@ Rails.application.routes.draw do
 
   namespace :partner do
     resource :dashboard, only: [ :show ]
+    resources :requests, only: [ :index ]
+    resources :mentors, only: [ :index, :show ]
 
     resources :startups, only: [ :index, :show ] do
       resources :monthly_updates, only: [ :index, :new, :create, :show ]
@@ -22,6 +24,8 @@ Rails.application.routes.draw do
 
   namespace :mentor do
     resource :dashboard, only: [ :show ]
+    resources :requests, only: [ :index ]
+    resources :mentors, only: [ :index, :show ]
   end
 
   get "up" => "rails/health#show", as: :rails_health_check

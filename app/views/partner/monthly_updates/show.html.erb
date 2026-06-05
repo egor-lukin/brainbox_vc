@@ -1,12 +1,8 @@
-<div class="page-wrapper">
-  <div class="flex items-center justify-between mb-24 flex-wrap gap-16">
-    <div>
-      <p class="eyebrow">Monthly Updates</p>
-      <h1 style="font-size: clamp(28px, 4vw, 44px); font-weight: 800;"><%= @startup.name %></h1>
-    </div>
-    <%= link_to "Back", partner_startup_monthly_updates_path(@startup), class: "btn btn-primary" %>
-  </div>
+<% content_for :eyebrow, "Monthly Updates" %>
+<% content_for :page_title, @startup.name %>
+<% content_for :header_actions do %>
+  <%= link_to "Back", partner_startup_monthly_updates_path(@startup), class: "btn btn-primary" %>
+<% end %>
 
-  <%= turbo_stream_from @monthly_update, :show %>
-  <%= render "monthly_update", monthly_update: @monthly_update %>
-</div>
+<%= turbo_stream_from @monthly_update, :show %>
+<%= render "monthly_update", monthly_update: @monthly_update %>

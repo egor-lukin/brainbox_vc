@@ -1,12 +1,57 @@
-<div class="page-wrapper">
-  <div class="mb-32">
-    <p class="eyebrow">Startup</p>
-    <h1 style="font-size: clamp(28px, 4vw, 44px); font-weight: 800;"><%= @startup.name %></h1>
-  </div>
+<% content_for :eyebrow, "Startup" %>
+<% content_for :page_title, @startup.name %>
+<% content_for :header_actions do %>
+  <%= link_to "View Monthly Updates →", partner_startup_monthly_updates_path(@startup), class: "btn btn-primary" %>
+<% end %>
 
-  <div class="card">
-    <h4>Monthly Updates</h4>
-    <p style="font-size:13px; margin-bottom:16px;">Review submitted updates from this startup.</p>
-    <%= link_to "View Monthly Updates", partner_startup_monthly_updates_path(@startup), class: "btn btn-primary" %>
+<div class="card flex-col gap-16">
+    <div class="flex gap-8 flex-wrap">
+      <span class="tag tag-blue"><%= @startup.industry&.humanize %></span>
+      <span class="tag tag-grey"><%= @startup.stage&.humanize %></span>
+      <% status_tag = @startup.tracking_status == "mentor_assigned" ? "tag-green" :
+                      @startup.tracking_status == "ai_reviewed"     ? "tag-blue"  : "tag-grey" %>
+      <span class="tag <%= status_tag %>"><%= @startup.tracking_status.humanize %></span>
+    </div>
+
+    <% if @startup.description.present? %>
+      <p class="mentor-role"><%= @startup.description %></p>
+    <% end %>
+
+    <div class="flex flex-col gap-12">
+      <% if @startup.goal.present? %>
+        <div>
+          <p class="eyebrow">Goal</p>
+          <p class="hint"><%= @startup.goal %></p>
+        </div>
+      <% end %>
+      <% if @startup.main_question.present? %>
+        <div>
+          <p class="eyebrow">Main question</p>
+          <p class="hint"><%= @startup.main_question %></p>
+        </div>
+      <% end %>
+      <% if @startup.assessment.present? %>
+        <div>
+          <p class="eyebrow">Assessment</p>
+          <p class="hint"><%= @startup.assessment %></p>
+        </div>
+      <% end %>
+    </div>
+
+    <div class="card-footer">
+      <div class="flex gap-16 flex-wrap">
+        <% if @startup.mrr.present? %>
+          <span class="hint">MRR: <strong><%= @startup.mrr %></strong></span>
+        <% end %>
+        <% if @startup.clients_count.present? %>
+          <span class="hint">Clients: <strong><%= @startup.clients_count %></strong></span>
+        <% end %>
+        <% if @startup.round.present? %>
+          <span class="hint">Round: <strong><%= @startup.round %></strong></span>
+        <% end %>
+      </div>
+      <% if @startup.site.present? %>
+        <%= link_to @startup.site, @startup.site, class: "btn btn-ghost", target: "_blank", rel: "noopener" %>
+      <% end %>
+    </div>
   </div>
-</div>

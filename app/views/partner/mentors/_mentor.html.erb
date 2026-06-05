@@ -1,0 +1,30 @@
+<% card = mentor.mentor_card %>
+<% full_name = [mentor.first_name, mentor.last_name].compact.join(" ") %>
+<% initials = [mentor.first_name&.first, mentor.last_name&.first].compact.join.upcase %>
+<% role_tag = mentor.partner_mentor? ? "tag-blue" : "tag-grey" %>
+
+<div class="card flex-col gap-12">
+  <div class="flex gap-16 items-start">
+    <div class="avatar"><%= initials %></div>
+    <div class="flex-1">
+      <div class="flex justify-between items-center gap-8 mb-4">
+        <p class="mentor-name"><%= full_name %></p>
+        <span class="tag <%= role_tag %>"><%= mentor.role.humanize %></span>
+      </div>
+      <% if card&.current_position.present? %>
+        <p class="mentor-role"><%= card.current_position %></p>
+      <% end %>
+      <% if card&.expertise.present? %>
+        <p class="hint"><%= truncate(card.expertise, length: 120) %></p>
+      <% end %>
+    </div>
+  </div>
+  <div class="card-footer">
+    <% if card&.participation_format.present? && !card.unknown? %>
+      <span class="tag tag-grey"><%= card.participation_format.humanize %></span>
+    <% else %>
+      <span></span>
+    <% end %>
+    <%= link_to "View Profile →", partner_mentor_path(mentor), class: "btn btn-primary" %>
+  </div>
+</div>

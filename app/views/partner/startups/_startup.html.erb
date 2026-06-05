@@ -1,0 +1,37 @@
+<% initials = startup.name.to_s.split.first(2).map(&:first).join.upcase %>
+<% status_tag = case startup.tracking_status
+                when "mentor_assigned" then "tag-green"
+                when "ai_reviewed"     then "tag-blue"
+                else                        "tag-grey"
+                end %>
+
+<div class="card flex-col gap-12">
+  <div class="flex gap-16 items-start">
+    <div class="avatar"><%= initials %></div>
+    <div class="flex-1">
+      <div class="flex justify-between items-center gap-8 mb-4">
+        <p class="mentor-name"><%= startup.name %></p>
+        <div class="flex gap-8">
+          <span class="tag tag-grey"><%= startup.stage&.humanize %></span>
+          <span class="tag <%= status_tag %>"><%= startup.tracking_status.humanize %></span>
+        </div>
+      </div>
+      <% if startup.description.present? %>
+        <p class="mentor-role"><%= startup.description %></p>
+      <% end %>
+      <div class="flex gap-8 flex-wrap">
+        <span class="tag tag-blue"><%= startup.industry&.humanize %></span>
+        <% if startup.mrr.present? %>
+          <span class="tag tag-grey">MRR: <%= startup.mrr %></span>
+        <% end %>
+        <% if startup.clients_count.present? %>
+          <span class="tag tag-grey"><%= startup.clients_count %> clients</span>
+        <% end %>
+      </div>
+    </div>
+  </div>
+  <div class="card-footer">
+    <span class="hint"><%= startup.monthly_updates.count %> monthly update<%= "s" if startup.monthly_updates.count != 1 %></span>
+    <%= link_to "View Startup →", partner_startup_path(startup), class: "btn btn-primary" %>
+  </div>
+</div>

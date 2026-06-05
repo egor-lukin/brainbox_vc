@@ -1,0 +1,2 @@
+module Partner::MentorsHelper
+end

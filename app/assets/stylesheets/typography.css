@@ -33,6 +33,14 @@ p:last-child { margin-bottom: 0; }
   letter-spacing: 0.12em; color: var(--accent); margin-bottom: 12px;
 }
 
+.back-link {
+  display: inline-flex; align-items: center; gap: 4px;
+  font-size: 13px; font-weight: 500; color: var(--text-3);
+  text-decoration: none; margin-bottom: 10px;
+  transition: color 0.15s;
+}
+.back-link:hover { color: var(--text-1); }
+
 .text-2 { color: var(--text-2); }
 .text-3 { color: var(--text-3); }
 
