@@ -1,19 +1,15 @@
-<div class="page-wrapper">
-  <div class="flex items-center justify-between mb-32 flex-wrap gap-16">
-    <div>
-      <p class="eyebrow"><%= @startup.name %></p>
-      <h1 style="font-size: clamp(28px, 4vw, 44px); font-weight: 800;">New Monthly Update</h1>
-    </div>
-    <%= link_to "Back", partner_startup_monthly_updates_path, class: "btn btn-primary" %>
-  </div>
+<% content_for :eyebrow, @startup.name %>
+<% content_for :page_title, "New Monthly Update" %>
+<% content_for :header_actions do %>
+  <%= link_to "Back", partner_startup_monthly_updates_path, class: "btn btn-primary" %>
+<% end %>
 
-  <div class="card" style="max-width: 560px;">
-    <%= form_with url: partner_startup_monthly_updates_path(@startup), multipart: true do |f| %>
-      <div class="form-group">
-        <%= label_tag :transcript_file, "Upload transcript (.txt, max 5MB)" %>
-        <%= file_field_tag :transcript_file, accept: ".txt" %>
-      </div>
-      <%= f.submit "Upload", class: "btn btn-primary mt-8" %>
-    <% end %>
-  </div>
+<div class="card" style="max-width: 560px;">
+  <%= form_with url: partner_startup_monthly_updates_path(@startup), multipart: true do |f| %>
+    <div class="form-group">
+      <%= label_tag :transcript_file, "Upload transcript (.txt, max 5MB)" %>
+      <%= file_field_tag :transcript_file, accept: ".txt" %>
+    </div>
+    <%= f.submit "Upload", class: "btn btn-primary mt-8" %>
+  <% end %>
 </div>

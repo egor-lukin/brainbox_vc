@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title><%= content_for(:title) || "Brainbox VC" %></title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="application-name" content="Brainbox VC">
+    <meta name="mobile-web-app-capable" content="yes">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+    <%= yield :head %>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Geologica:wght@400;500;600;700;900&display=swap" rel="stylesheet">
+    <link rel="icon" href="/icon.png" type="image/png">
+    <link rel="icon" href="/icon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/icon.png">
+    <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
+    <%= javascript_importmap_tags %>
+  </head>
+  <body>
+    <header>
+      <nav class="nav">
+        <%= link_to root_path, class: "nav-logo" do %>
+          BrainBox <span class="accent">VC</span>
+        <% end %>
+        <div class="nav-spacer"></div>
+        <div class="nav-links">
+          <%= link_to "Dashboard", mentor_dashboard_path, class: "nav-link" %>
+          <%= link_to "Requests", mentor_requests_path, class: "nav-link" %>
+          <%= button_to "Logout", session_path, method: :delete, class: "btn btn-ghost", form: { style: "display:inline" } %>
+        </div>
+      </nav>
+    </header>
+    <%= yield %>
+  </body>
+</html>

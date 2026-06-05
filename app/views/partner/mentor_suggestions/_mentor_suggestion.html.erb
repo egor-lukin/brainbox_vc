@@ -1,0 +1,28 @@
+<% startup = mentor_suggestion.startup %>
+<% monthly_update = mentor_suggestion.monthly_update %>
+<% startup_name = startup.name.presence || "Startup" %>
+<% initials = startup_name.split.first(2).map(&:first).join.upcase %>
+
+<div class="card flex-col gap-12">
+  <div class="flex gap-16 items-start">
+    <div class="avatar"><%= initials %></div>
+    <div class="flex-1">
+      <div class="flex justify-between items-center gap-8 mb-4">
+        <p class="mentor-name"><%= startup_name %></p>
+        <span class="tag <%= mentor_suggestion.score >= 70 ? 'tag-green' : 'tag-grey' %>">Score: <%= mentor_suggestion.score %></span>
+      </div>
+      <p class="mentor-role"><%= mentor_suggestion.explanation %></p>
+      <% if mentor_suggestion.hypotheses.present? %>
+        <p class="hint"><%= mentor_suggestion.hypotheses %></p>
+      <% end %>
+    </div>
+  </div>
+  <div class="card-footer">
+    <span class="hint"><%= monthly_update.created_at.strftime("%B %Y") %></span>
+    <div class="flex gap-8">
+      <%= link_to "View Mentor", partner_mentor_path(mentor_suggestion.mentor), class: "btn btn-ghost" %>
+      <%= link_to "View Startup", partner_startup_path(startup), class: "btn btn-ghost" %>
+      <%= link_to "View Update →", partner_startup_monthly_update_path(startup, monthly_update), class: "btn btn-primary" %>
+    </div>
+  </div>
+</div>

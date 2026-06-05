@@ -8,6 +8,8 @@ class User < ApplicationRecord
   has_many :mentored_startups, class_name: "Startup", foreign_key: :mentor_id, dependent: :nullify
   has_one :mentor_card, foreign_key: :mentor_id, dependent: :destroy
 
+  has_many :requests, class_name: "MentorSuggestion", foreign_key: :mentor_id, dependent: :nullify
+
   normalizes :email_address, with: ->(e) { e.strip.downcase }
 
   validates :first_name, :last_name, presence: true, if: -> { independent_mentor? || partner_mentor? }

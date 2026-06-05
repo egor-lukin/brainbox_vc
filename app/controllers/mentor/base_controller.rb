@@ -1,6 +1,8 @@
 class Mentor::BaseController < ApplicationController
   before_action :require_independent_mentor!
 
+  layout "mentor"
+
   private
 
   def require_independent_mentor!
