@@ -3,22 +3,22 @@
 <% end %>
 
 <div class="form-card">
-  <h1>Join as a Mentor</h1>
-  <p class="form-subtitle">Share your expertise with the next generation of founders.</p>
+  <h1><%= t(".title") %></h1>
+  <p class="form-subtitle"><%= t(".subtitle") %></p>
 
   <%= form_with url: mentor_path, scope: :user do |f| %>
     <div class="form-group">
-      <%= f.label :first_name, "First name" %>
+      <%= f.label :first_name, t(".first_name") %>
       <%= f.text_field :first_name, required: true, placeholder: "Ada" %>
     </div>
     <div class="form-group">
-      <%= f.label :last_name, "Last name" %>
+      <%= f.label :last_name, t(".last_name") %>
       <%= f.text_field :last_name, required: true, placeholder: "Lovelace" %>
     </div>
     <div class="form-group">
-      <%= f.label :email_address, "Email" %>
+      <%= f.label :email_address, t(".email") %>
       <%= f.email_field :email_address, required: true, placeholder: "you@example.com" %>
     </div>
-    <%= f.submit "Register as Mentor", class: "btn btn-primary w-full mt-8" %>
+    <%= f.submit t(".submit"), class: "btn btn-primary w-full mt-8" %>
   <% end %>
 </div>
