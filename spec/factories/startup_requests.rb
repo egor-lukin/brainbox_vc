@@ -11,6 +11,18 @@ FactoryBot.define do
     trait :with_all_fields do
       request_data do
         {
+          "founder_name" => "Ivan Ivanov",
+          "age" => "30",
+          "city" => "Moscow",
+          "previous_job" => "Engineer at Corp",
+          "strengths" => "product, sales, tech",
+          "achievements" => "grew MRR to 100k",
+          "experience_years" => "3",
+          "launch_date" => "06/2024",
+          "team_size" => "4",
+          "is_part_time" => "false",
+          "current_results" => "MVP launched, 50 paying clients",
+          "help_needed" => "mentorship, investments",
           "team_users" => "Alice, Bob",
           "round" => "1M",
           "assessment" => "10M",
