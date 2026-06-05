@@ -19,7 +19,11 @@ class StartupRequestsController < ApplicationController
   def startup_request_params
     params.require(:startup_request).permit(
       :name, :site, :description, :industry, :stage,
-      :round, :assessment, :goal, :mrr, :clients_count, :main_question, team_users: [ :first_name, :last_name ]
+      :founder_name, :age, :city, :previous_job, :strengths,
+      :achievements, :experience_years, :launch_date,
+      :team_size, :is_part_time, :current_results, :help_needed,
+      :round, :assessment, :goal, :mrr, :clients_count, :main_question,
+      team_users: [ :first_name, :last_name ]
     )
   end
 end
