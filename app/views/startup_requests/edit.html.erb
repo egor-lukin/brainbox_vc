@@ -1,2 +1,7 @@
-<h1><%= t("startup_requests.edit.title") %></h1>
-<%= render "startup_requests/form", startup_request: @startup_request %>
+<div class="page-wrapper">
+  <div class="mb-24">
+    <p class="eyebrow">Startup Request</p>
+    <h1 style="font-size: clamp(28px, 4vw, 44px); font-weight: 800;"><%= t("startup_requests.edit.title") %></h1>
+  </div>
+  <%= render "startup_requests/form", startup_request: @startup_request %>
+</div>
