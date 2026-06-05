@@ -1,9 +1,9 @@
 <div class="page-wrapper">
   <div class="mb-32">
     <p class="eyebrow">Mentor</p>
-    <h1 style="font-size: clamp(28px, 4vw, 44px); font-weight: 800;">Профиль ментора</h1>
+    <h1 style="font-size: clamp(28px, 4vw, 44px); font-weight: 800;"><%= t(".title") %></h1>
     <p style="color: var(--color-muted); margin-top: 8px;">
-      Заполните все поля, чтобы начать получать заявки от стартапов.
+      <%= t(".subtitle") %>
     </p>
   </div>
 
@@ -20,76 +20,76 @@
 
     <%# ── Personal ── %>
     <div class="card" style="max-width: 640px; margin-bottom: 24px;">
-      <h2 style="font-size: 18px; font-weight: 700; margin-bottom: 20px;">О вас</h2>
+      <h2 style="font-size: 18px; font-weight: 700; margin-bottom: 20px;"><%= t(".about_you") %></h2>
 
       <div style="margin-bottom: 16px;">
-        <%= f.label :full_name, "Имя и Фамилия", style: "display:block; font-weight:600; margin-bottom:4px;" %>
+        <%= f.label :full_name, t(".full_name"), style: "display:block; font-weight:600; margin-bottom:4px;" %>
         <%= f.text_field :full_name, class: "input", style: "width:100%;" %>
       </div>
 
       <div style="margin-bottom: 16px;">
-        <%= f.label :age, "Сколько вам лет?", style: "display:block; font-weight:600; margin-bottom:4px;" %>
+        <%= f.label :age, t(".age"), style: "display:block; font-weight:600; margin-bottom:4px;" %>
         <%= f.number_field :age, class: "input", style: "width:100%;", min: 18, max: 99 %>
       </div>
 
       <div style="margin-bottom: 0;">
-        <%= f.label :city, "В каком городе вы находитесь?", style: "display:block; font-weight:600; margin-bottom:4px;" %>
+        <%= f.label :city, t(".city"), style: "display:block; font-weight:600; margin-bottom:4px;" %>
         <%= f.text_field :city, class: "input", style: "width:100%;" %>
       </div>
     </div>
 
     <%# ── Professional ── %>
     <div class="card" style="max-width: 640px; margin-bottom: 24px;">
-      <h2 style="font-size: 18px; font-weight: 700; margin-bottom: 20px;">Профессиональный опыт</h2>
+      <h2 style="font-size: 18px; font-weight: 700; margin-bottom: 20px;"><%= t(".professional_experience") %></h2>
 
       <div style="margin-bottom: 16px;">
-        <%= f.label :current_role, "Чем вы занимаетесь сейчас? (должность и компания, до 25 знаков)", style: "display:block; font-weight:600; margin-bottom:4px;" %>
+        <%= f.label :current_role, t(".current_role"), style: "display:block; font-weight:600; margin-bottom:4px;" %>
         <%= f.text_field :current_role, class: "input", style: "width:100%;", maxlength: 25 %>
       </div>
 
       <div style="margin-bottom: 16px;">
-        <%= f.label :strengths, "Ваши сильные стороны и ключевые компетенции (до 90 знаков)", style: "display:block; font-weight:600; margin-bottom:4px;" %>
+        <%= f.label :strengths, t(".strengths"), style: "display:block; font-weight:600; margin-bottom:4px;" %>
         <%= f.text_field :strengths, class: "input", style: "width:100%;", maxlength: 90 %>
       </div>
 
       <div style="margin-bottom: 16px;">
-        <%= f.label :achievements, "Какими достижениями вы гордитесь?", style: "display:block; font-weight:600; margin-bottom:4px;" %>
+        <%= f.label :achievements, t(".achievements"), style: "display:block; font-weight:600; margin-bottom:4px;" %>
         <%= f.text_area :achievements, class: "input", style: "width:100%; min-height:100px;" %>
       </div>
 
       <div style="margin-bottom: 16px;">
-        <%= f.label :entrepreneurship_years, "Сколько лет вашему опыту предпринимательства?", style: "display:block; font-weight:600; margin-bottom:4px;" %>
+        <%= f.label :entrepreneurship_years, t(".entrepreneurship_years"), style: "display:block; font-weight:600; margin-bottom:4px;" %>
         <%= f.number_field :entrepreneurship_years, class: "input", style: "width:100%;", min: 0, max: 60 %>
       </div>
 
       <div style="margin-bottom: 0;">
-        <%= f.label :top_industries, "В каких отраслях у вас наибольший опыт? (до 90 знаков)", style: "display:block; font-weight:600; margin-bottom:4px;" %>
+        <%= f.label :top_industries, t(".top_industries"), style: "display:block; font-weight:600; margin-bottom:4px;" %>
         <%= f.text_field :top_industries, class: "input", style: "width:100%;", maxlength: 90 %>
       </div>
     </div>
 
     <%# ── Mentoring experience ── %>
     <div class="card" style="max-width: 640px; margin-bottom: 24px;">
-      <h2 style="font-size: 18px; font-weight: 700; margin-bottom: 20px;">Опыт менторства</h2>
+      <h2 style="font-size: 18px; font-weight: 700; margin-bottom: 20px;"><%= t(".mentoring_experience") %></h2>
 
       <div style="margin-bottom: 16px;">
-        <p style="font-weight:600; margin-bottom:8px;">Был ли у вас опыт менторства?</p>
+        <p style="font-weight:600; margin-bottom:8px;"><%= t(".has_mentoring_experience") %></p>
         <label style="display:inline-flex; align-items:center; gap:8px; margin-right:16px;">
           <%= radio_button_tag "mentor_card[has_mentoring_experience]", "true",
               @mentor_card.has_mentoring_experience == "true",
               data: { toggles: "mentoring-details" } %>
-          Да
+          <%= t(".yes") %>
         </label>
         <label style="display:inline-flex; align-items:center; gap:8px;">
           <%= radio_button_tag "mentor_card[has_mentoring_experience]", "false",
               @mentor_card.has_mentoring_experience == "false",
               data: { toggles: "mentoring-details" } %>
-          Нет
+          <%= t(".no") %>
         </label>
       </div>
 
       <div id="mentoring-details" style="<%= @mentor_card.has_mentoring_experience == 'true' ? '' : 'display:none;' %>">
-        <%= label_tag "mentor_card[mentoring_experience_details]", "Расскажите подробнее об опыте менторства",
+        <%= label_tag "mentor_card[mentoring_experience_details]", t(".mentoring_experience_details"),
             style: "display:block; font-weight:600; margin-bottom:4px;" %>
         <%= text_area_tag "mentor_card[mentoring_experience_details]",
             @mentor_card.mentoring_experience_details,
@@ -99,10 +99,10 @@
 
     <%# ── Startup preferences ── %>
     <div class="card" style="max-width: 640px; margin-bottom: 24px;">
-      <h2 style="font-size: 18px; font-weight: 700; margin-bottom: 20px;">Предпочтения по стартапам</h2>
+      <h2 style="font-size: 18px; font-weight: 700; margin-bottom: 20px;"><%= t(".startup_preferences") %></h2>
 
       <div style="margin-bottom: 16px;">
-        <p style="font-weight:600; margin-bottom:8px;">Стартапы на какой стадии вам наиболее интересны?</p>
+        <p style="font-weight:600; margin-bottom:8px;"><%= t(".preferred_stages") %></p>
         <%= hidden_field_tag "mentor_card[preferred_stages][]", "" %>
         <% stages = ["idea", "pre-seed", "seed", "Series A", "growth"] %>
         <% stages.each do |stage| %>
@@ -116,7 +116,7 @@
 
       <div style="margin-bottom: 16px;">
         <%= label_tag "mentor_card[preferred_startup_industries]",
-            "Стартапы в какой отрасли вам интересно консультировать?",
+            t(".preferred_startup_industries"),
             style: "display:block; font-weight:600; margin-bottom:4px;" %>
         <%= text_area_tag "mentor_card[preferred_startup_industries]",
             @mentor_card.preferred_startup_industries,
@@ -124,7 +124,7 @@
       </div>
 
       <div style="margin-bottom: 0;">
-        <p style="font-weight:600; margin-bottom:8px;">В каких темах интересно помогать фаундеру?</p>
+        <p style="font-weight:600; margin-bottom:8px;"><%= t(".help_topics") %></p>
         <%= hidden_field_tag "mentor_card[help_topics][]", "" %>
         <% topics = ["strategy", "fundraising", "HR", "product", "sales", "legal", "marketing"] %>
         <% topics.each do |topic| %>
@@ -139,56 +139,56 @@
 
     <%# ── Commitments ── %>
     <div class="card" style="max-width: 640px; margin-bottom: 24px;">
-      <h2 style="font-size: 18px; font-weight: 700; margin-bottom: 20px;">Готовность к участию</h2>
+      <h2 style="font-size: 18px; font-weight: 700; margin-bottom: 20px;"><%= t(".commitments") %></h2>
 
       <%# qm13 %>
       <div style="margin-bottom: 20px;">
-        <p style="font-weight:600; margin-bottom:8px;">Готовы зарезервировать 2 часа в месяц для созвонов?</p>
+        <p style="font-weight:600; margin-bottom:8px;"><%= t(".available_2h_monthly") %></p>
         <label style="display:inline-flex; align-items:center; gap:8px; margin-right:16px;">
           <%= radio_button_tag "mentor_card[available_2h_monthly]", "true",
               @mentor_card.available_2h_monthly == "true" %>
-          Да
+          <%= t(".yes") %>
         </label>
         <label style="display:inline-flex; align-items:center; gap:8px;">
           <%= radio_button_tag "mentor_card[available_2h_monthly]", "false",
               @mentor_card.available_2h_monthly == "false" %>
-          Нет
+          <%= t(".no") %>
         </label>
       </div>
 
       <%# qm14 %>
       <div style="margin-bottom: 20px;">
-        <p style="font-weight:600; margin-bottom:8px;">Готовы дистанционно участвовать в Совете директоров?</p>
+        <p style="font-weight:600; margin-bottom:8px;"><%= t(".open_to_board") %></p>
         <label style="display:inline-flex; align-items:center; gap:8px; margin-right:16px;">
           <%= radio_button_tag "mentor_card[open_to_board]", "true",
               @mentor_card.open_to_board == "true" %>
-          Да
+          <%= t(".yes") %>
         </label>
         <label style="display:inline-flex; align-items:center; gap:8px;">
           <%= radio_button_tag "mentor_card[open_to_board]", "false",
               @mentor_card.open_to_board == "false" %>
-          Нет
+          <%= t(".no") %>
         </label>
       </div>
 
       <%# qm15 %>
       <div style="margin-bottom: 20px;">
-        <p style="font-weight:600; margin-bottom:8px;">Готовы инвестировать собственные средства в капитал фонда?</p>
+        <p style="font-weight:600; margin-bottom:8px;"><%= t(".willing_to_invest") %></p>
         <label style="display:inline-flex; align-items:center; gap:8px; margin-right:16px;">
           <%= radio_button_tag "mentor_card[willing_to_invest]", "true",
               @mentor_card.willing_to_invest == "true",
               data: { toggles: "invest-details" } %>
-          Да
+          <%= t(".yes") %>
         </label>
         <label style="display:inline-flex; align-items:center; gap:8px;">
           <%= radio_button_tag "mentor_card[willing_to_invest]", "false",
               @mentor_card.willing_to_invest == "false",
               data: { toggles: "invest-details" } %>
-          Нет
+          <%= t(".no") %>
         </label>
 
         <div id="invest-details" style="<%= @mentor_card.willing_to_invest == 'true' ? 'margin-top:12px;' : 'display:none; margin-top:12px;' %>">
-          <%= label_tag "mentor_card[investment_details]", "Расскажите подробнее",
+          <%= label_tag "mentor_card[investment_details]", t(".investment_details"),
               style: "display:block; font-weight:600; margin-bottom:4px;" %>
           <%= text_field_tag "mentor_card[investment_details]",
               @mentor_card.investment_details,
@@ -198,29 +198,29 @@
 
       <%# qm16 %>
       <div style="margin-bottom: 0;">
-        <p style="font-weight:600; margin-bottom:8px;">Интересно ли увеличивать собственную долю в стартапе?</p>
+        <p style="font-weight:600; margin-bottom:8px;"><%= t(".interested_in_equity") %></p>
         <label style="display:inline-flex; align-items:center; gap:8px; margin-right:16px;">
           <%= radio_button_tag "mentor_card[interested_in_equity]", "true",
               @mentor_card.interested_in_equity == "true" %>
-          Да
+          <%= t(".yes") %>
         </label>
         <label style="display:inline-flex; align-items:center; gap:8px;">
           <%= radio_button_tag "mentor_card[interested_in_equity]", "false",
               @mentor_card.interested_in_equity == "false" %>
-          Нет
+          <%= t(".no") %>
         </label>
       </div>
     </div>
 
     <%# ── Superpower ── %>
     <div class="card" style="max-width: 640px; margin-bottom: 24px;">
-      <h2 style="font-size: 18px; font-weight: 700; margin-bottom: 20px;">В чём сила?</h2>
+      <h2 style="font-size: 18px; font-weight: 700; margin-bottom: 20px;"><%= t(".superpower") %></h2>
 
       <%= f.text_area :superpower, class: "input", style: "width:100%; min-height:120px;" %>
     </div>
 
     <div style="max-width: 640px;">
-      <%= f.submit "Сохранить профиль", class: "btn btn-primary", style: "width:100%;" %>
+      <%= f.submit t(".save"), class: "btn btn-primary", style: "width:100%;" %>
     </div>
   <% end %>
 </div>
