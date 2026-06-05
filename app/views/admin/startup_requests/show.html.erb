@@ -14,25 +14,25 @@
   <div class="flex flex-col gap-12">
     <% if @startup_request.goal.present? %>
       <div>
-        <p class="eyebrow">Goal</p>
+        <p class="eyebrow"><%= t(".goal") %></p>
         <p class="hint"><%= @startup_request.goal %></p>
       </div>
     <% end %>
     <% if @startup_request.main_question.present? %>
       <div>
-        <p class="eyebrow">Main Question</p>
+        <p class="eyebrow"><%= t(".main_question") %></p>
         <p class="hint"><%= @startup_request.main_question %></p>
       </div>
     <% end %>
     <% if @startup_request.assessment.present? %>
       <div>
-        <p class="eyebrow">Assessment</p>
+        <p class="eyebrow"><%= t(".assessment") %></p>
         <p class="hint"><%= @startup_request.assessment %></p>
       </div>
     <% end %>
     <% if @startup_request.team_users.present? %>
       <div>
-        <p class="eyebrow">Team</p>
+        <p class="eyebrow"><%= t(".team") %></p>
         <p class="hint"><%= @startup_request.team_users %></p>
       </div>
     <% end %>
@@ -41,13 +41,13 @@
   <div class="card-footer">
     <div class="flex gap-16 flex-wrap">
       <% if @startup_request.mrr.present? %>
-        <span class="hint">MRR: <strong><%= @startup_request.mrr %></strong></span>
+        <span class="hint"><%= t(".mrr") %>: <strong><%= @startup_request.mrr %></strong></span>
       <% end %>
       <% if @startup_request.clients_count.present? %>
-        <span class="hint">Clients: <strong><%= @startup_request.clients_count %></strong></span>
+        <span class="hint"><%= t(".clients") %>: <strong><%= @startup_request.clients_count %></strong></span>
       <% end %>
       <% if @startup_request.round.present? %>
-        <span class="hint">Round: <strong><%= @startup_request.round %></strong></span>
+        <span class="hint"><%= t(".round") %>: <strong><%= @startup_request.round %></strong></span>
       <% end %>
     </div>
     <% if @startup_request.site.present? %>

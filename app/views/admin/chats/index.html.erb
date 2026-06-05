@@ -1,4 +1,4 @@
-<% content_for :page_title, "AI Chats" %>
+<% content_for :page_title, t(".title") %>
 
 <div class="flex flex-col gap-12">
   <% @chats.each do |chat| %>
@@ -9,8 +9,8 @@
           <p class="hint mt-4"><%= chat.created_at.strftime("%b %d, %Y %H:%M") %></p>
         </div>
         <div class="flex gap-16 flex-wrap">
-          <span class="hint"><%= chat.ai_messages.size %> messages</span>
-          <span class="hint">Cost: <strong><%= chat.cost.total.to_f %></strong></span>
+          <span class="hint"><%= chat.ai_messages.size %> <%= t(".messages") %></span>
+          <span class="hint"><%= t(".cost") %>: <strong><%= chat.cost.total.to_f %></strong></span>
         </div>
       </div>
     <% end %>

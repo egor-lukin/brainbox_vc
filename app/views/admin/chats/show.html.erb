@@ -2,10 +2,10 @@
 
 <div class="card mb-24">
   <div class="flex gap-16 flex-wrap">
-    <span class="hint">Agent: <strong><%= @chat.agent_type.humanize %></strong></span>
-    <span class="hint">Created: <strong><%= @chat.created_at.strftime("%b %d, %Y %H:%M") %></strong></span>
-    <span class="hint">Total cost: <strong><%= @chat.cost.total.to_f %></strong></span>
-    <span class="hint">Messages: <strong><%= @chat.ai_messages.size %></strong></span>
+    <span class="hint"><%= t(".agent") %>: <strong><%= @chat.agent_type.humanize %></strong></span>
+    <span class="hint"><%= t(".created") %>: <strong><%= @chat.created_at.strftime("%b %d, %Y %H:%M") %></strong></span>
+    <span class="hint"><%= t(".total_cost") %>: <strong><%= @chat.cost.total.to_f %></strong></span>
+    <span class="hint"><%= t(".messages") %>: <strong><%= @chat.ai_messages.size %></strong></span>
   </div>
 </div>
 
@@ -16,10 +16,10 @@
         <span class="tag tag-<%= message.role == 'assistant' ? 'blue' : 'grey' %>"><%= message.role.capitalize %></span>
         <div class="flex gap-16">
           <% if message.input_tokens.present? %>
-            <span class="hint">In: <%= message.input_tokens %></span>
+            <span class="hint"><%= t(".tokens_in") %>: <%= message.input_tokens %></span>
           <% end %>
           <% if message.output_tokens.present? %>
-            <span class="hint">Out: <%= message.output_tokens %></span>
+            <span class="hint"><%= t(".tokens_out") %>: <%= message.output_tokens %></span>
           <% end %>
         </div>
       </div>
