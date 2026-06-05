@@ -7,8 +7,12 @@ FactoryBot.define do
     first_name { "Jane" }
     last_name { "Doe" }
 
-    trait :mentor do
-      role { :mentor }
+    trait :independent_mentor do
+      role { :independent_mentor }
+    end
+
+    trait :partner_mentor do
+      role { :partner_mentor }
     end
   end
 end

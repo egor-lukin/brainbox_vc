@@ -1,4 +1,4 @@
-class Mentor::MonthlyUpdatesController < Mentor::BaseController
+class Partner::MonthlyUpdatesController < Partner::BaseController
   before_action :set_startup
 
   def index
@@ -19,7 +19,7 @@ class Mentor::MonthlyUpdatesController < Mentor::BaseController
 
     @monthly_update = @startup.monthly_updates.create!(raw_transcript_text: file.read)
     Workflows::MonthlyUpdateSummarizationWorkflowJob.perform_later(@monthly_update.id)
-    redirect_to mentor_startup_monthly_updates_path(@startup)
+    redirect_to partner_startup_monthly_updates_path(@startup)
   end
 
   private

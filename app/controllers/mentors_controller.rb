@@ -8,7 +8,7 @@ class MentorsController < ApplicationController
 
   def create
     @user = User.new(mentor_params)
-    @user.role = :mentor
+    @user.role = :independent_mentor
     @user.confirmation_status = :not_approved
     @user.password = SecureRandom.hex(32)
 
