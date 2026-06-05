@@ -12,6 +12,9 @@
       <div class="flex justify-between items-center gap-8 mb-4">
         <p class="mentor-name"><%= startup.name %></p>
         <div class="flex gap-8">
+          <% if startup.mentor == current_user %>
+            <span class="tag tag-red">My startup</span>
+          <% end %>
           <span class="tag tag-grey"><%= startup.stage&.humanize %></span>
           <span class="tag <%= status_tag %>"><%= startup.tracking_status.humanize %></span>
         </div>

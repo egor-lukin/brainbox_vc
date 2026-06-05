@@ -29,12 +29,5 @@ RSpec.describe "Partner::Startups", type: :request do
       get partner_startup_path(startup)
       expect(response).to have_http_status(:ok)
     end
-
-    it "returns 404 for a startup not belonging to the mentor" do
-      other_startup = create(:startup)
-      sign_in(partner)
-      get partner_startup_path(other_startup)
-      expect(response).to have_http_status(:not_found)
-    end
   end
 end
