@@ -1,5 +1,5 @@
 class StartupRequest < ApplicationRecord
-  belongs_to :user
+  belongs_to :user, optional: true
 
   enum :industry, { fintech: "fintech", edtech: "edtech", healthtech: "healthtech",
                     saas: "saas", marketplace: "marketplace", other: "other" }
@@ -8,4 +8,7 @@ class StartupRequest < ApplicationRecord
 
   store_accessor :request_data, :team_users, :round, :assessment, :goal,
                                 :mrr, :clients_count, :main_question
+
+  validates :team_users, :round, :assessment, :goal,
+            :mrr, :clients_count, :main_question, presence: true
 end

@@ -1,6 +1,5 @@
 FactoryBot.define do
   factory :startup_request do
-    association :user
     name { "My Startup" }
     site { "https://example.com" }
     description { "A great startup" }

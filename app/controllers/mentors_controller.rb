@@ -2,7 +2,6 @@ class MentorsController < ApplicationController
   allow_unauthenticated_access only: %i[show create]
 
   def show
-    return redirect_to profile_path if authenticated?
     @user = User.new
   end
 

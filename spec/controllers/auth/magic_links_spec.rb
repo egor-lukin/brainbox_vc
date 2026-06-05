@@ -18,12 +18,12 @@ RSpec.describe "Auth::MagicLinks", type: :request do
 
     it "redirects to new_auth_magic_link_path" do
       post auth_magic_links_path, params: { email_address: user.email_address }
-      expect(response).to redirect_to(new_auth_magic_link_path)
+      expect(response).to redirect_to(login_path)
     end
 
     it "redirects without error even when email is not registered" do
       post auth_magic_links_path, params: { email_address: "nobody@example.com" }
-      expect(response).to redirect_to(new_auth_magic_link_path)
+      expect(response).to redirect_to(login_path)
     end
   end
 
@@ -39,14 +39,14 @@ RSpec.describe "Auth::MagicLinks", type: :request do
 
     it "redirects to new_auth_magic_link_path when token is invalid" do
       get auth_magic_link_path(token: "bad-token")
-      expect(response).to redirect_to(new_auth_magic_link_path)
+      expect(response).to redirect_to(login_path)
     end
 
     it "redirects to new_auth_magic_link_path when token is expired" do
       token = nil
       travel_to(20.minutes.ago) { token = user.generate_token_for(:magic_login) }
       get auth_magic_link_path(token: token)
-      expect(response).to redirect_to(new_auth_magic_link_path)
+      expect(response).to redirect_to(login_path)
     end
   end
 end

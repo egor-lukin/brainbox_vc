@@ -7,7 +7,7 @@ RSpec.describe "Partner::Startups", type: :request do
   describe "GET /partner/startups" do
     it "redirects unauthenticated users to sign in" do
       get partner_startups_path
-      expect(response).to redirect_to(new_session_path)
+      expect(response).to redirect_to(login_path)
     end
 
     it "redirects independent_mentor users to root" do

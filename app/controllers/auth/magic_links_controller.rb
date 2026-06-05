@@ -7,7 +7,7 @@ class Auth::MagicLinksController < ApplicationController
   def create
     user = User.find_by(email_address: params[:email_address])
     Auth::MagicLinkMailer.magic_link(user).deliver_now if user
-    redirect_to new_auth_magic_link_path, notice: "If that email is registered, you will receive a sign-in link shortly."
+    redirect_to login_path, notice: "If that email is registered, you will receive a sign-in link shortly."
   end
 
   def show
@@ -16,7 +16,7 @@ class Auth::MagicLinksController < ApplicationController
       start_new_session_for(user)
       redirect_to after_authentication_url
     else
-      redirect_to new_auth_magic_link_path, alert: "The link has expired or is invalid. Please request a new one."
+      redirect_to login_path, alert: "The link has expired or is invalid. Please request a new one."
     end
   end
 end
