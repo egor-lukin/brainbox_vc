@@ -1,15 +1,15 @@
 <div style="padding: 108px 32px 72px; max-width: 1100px; margin: 0 auto; text-align: center;">
   <div style="display:inline-flex; align-items:center; gap:8px; background:var(--white); border:1px solid var(--border); border-radius:var(--radius-pill); padding:5px 14px 5px 10px; font-size:12px; font-weight:500; color:var(--text-2); margin-bottom:36px;">
     <span style="width:6px;height:6px;border-radius:50%;background:var(--accent);flex-shrink:0;"></span>
-    Принимаем заявки от стартапов
+    <%= t(".badge") %>
   </div>
 
   <h1>BrainBox <span class="blue">VC</span></h1>
-  <p class="hero-sub">Венчурный фонд, который инвестирует в людей — и подбирает ментора под каждый стартап индивидуально.</p>
+  <p class="hero-sub"><%= t(".tagline") %></p>
 
   <div style="display:flex; gap:12px; justify-content:center; flex-wrap:wrap; margin-bottom:72px;">
-    <%= link_to "Подать заявку →", "#startup_request", data: { turbo: false }, class: "btn btn-primary btn-lg" %>
-    <%= link_to "Стать ментором", mentor_path, class: "btn btn-ghost btn-lg" %>
+    <%= link_to t(".apply"), "#startup_request", data: { turbo: false }, class: "btn btn-primary btn-lg" %>
+    <%= link_to t(".become_mentor"), mentor_path, class: "btn btn-ghost btn-lg" %>
   </div>
 </div>
 

@@ -6,15 +6,15 @@
 <% end %>
 
 <div class="form-card">
-  <h1>Sign in with Magic Link</h1>
-  <p class="form-subtitle">We'll email you a link to sign in instantly — no password needed.</p>
+  <h1><%= t(".title") %></h1>
+  <p class="form-subtitle"><%= t(".subtitle") %></p>
 
   <%= form_with url: auth_magic_links_path do |f| %>
     <div class="form-group">
-      <%= f.label :email_address, "Email" %>
+      <%= f.label :email_address, t(".email") %>
       <%= f.email_field :email_address, required: true, autofocus: true,
             placeholder: "you@example.com" %>
     </div>
-    <%= f.submit "Send magic link", class: "btn btn-primary w-full mt-8" %>
+    <%= f.submit t(".submit"), class: "btn btn-primary w-full mt-8" %>
   <% end %>
 </div>
