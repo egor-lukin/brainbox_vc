@@ -1,0 +1,12 @@
+<% content_for :page_title, "Dashboard" %>
+
+<div class="stats-grid">
+  <div class="stat">
+    <div class="stat-num"><%= number_with_delimiter(@token_spent) %></div>
+    <div class="stat-label">Token Spent</div>
+  </div>
+  <div class="stat">
+    <div class="stat-num"><%= @new_requests %></div>
+    <div class="stat-label">New Requests</div>
+  </div>
+</div>
