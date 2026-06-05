@@ -1,11 +1,30 @@
-<%= tag.div(flash[:alert], style: "color:red") if flash[:alert] %>
-<%= tag.div(flash[:notice], style: "color:green") if flash[:notice] %>
-
-<%= form_with url: session_path do |form| %>
-  <%= form.email_field :email_address, required: true, autofocus: true, autocomplete: "username", placeholder: "Enter your email address", value: params[:email_address] %><br>
-  <%= form.password_field :password, required: true, autocomplete: "current-password", placeholder: "Enter your password", maxlength: 72 %><br>
-  <%= form.submit "Sign in" %>
+<% if flash[:alert] %>
+  <div class="flash flash-alert"><%= flash[:alert] %></div>
 <% end %>
-<br>
+<% if flash[:notice] %>
+  <div class="flash flash-notice"><%= flash[:notice] %></div>
+<% end %>
 
-<%= link_to "Forgot password?", new_password_path %>
+<div class="form-card">
+  <h1>Sign in</h1>
+  <p class="form-subtitle">Enter your credentials to access your account.</p>
+
+  <%= form_with url: session_path do |form| %>
+    <div class="form-group">
+      <%= form.label :email_address, "Email" %>
+      <%= form.email_field :email_address, required: true, autofocus: true,
+            autocomplete: "username", placeholder: "you@example.com",
+            value: params[:email_address] %>
+    </div>
+    <div class="form-group">
+      <%= form.label :password, "Password" %>
+      <%= form.password_field :password, required: true,
+            autocomplete: "current-password", placeholder: "••••••••", maxlength: 72 %>
+    </div>
+    <%= form.submit "Sign in", class: "btn btn-primary w-full mt-8" %>
+  <% end %>
+
+  <p class="mt-16 text-center" style="font-size:13px;">
+    <%= link_to "Forgot password?", new_password_path, style: "color:var(--accent)" %>
+  </p>
+</div>
