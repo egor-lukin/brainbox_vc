@@ -1,7 +1,9 @@
-class Mentor::MentorsController < ApplicationController
+class Mentor::MentorsController < Mentor::BaseController
   def index
+    @mentors = User.suggested_mentors
   end
 
   def show
+    @mentor = User.suggested_mentors.find(params[:id])
   end
 end

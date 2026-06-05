@@ -28,10 +28,23 @@
         <div class="nav-links">
           <%= link_to "Dashboard", mentor_dashboard_path, class: "nav-link" %>
           <%= link_to "Requests", mentor_requests_path, class: "nav-link" %>
+          <%= link_to "Mentors", mentor_mentors_path, class: "nav-link" %>
           <%= button_to "Logout", session_path, method: :delete, class: "btn btn-ghost", form: { style: "display:inline" } %>
         </div>
       </nav>
     </header>
-    <%= yield %>
+    <div class="page-wrapper">
+      <% if content_for?(:page_title) %>
+        <div class="flex items-center justify-between mb-32 flex-wrap gap-16">
+          <div>
+            <a href="javascript:history.back()" class="back-link">← Back</a>
+            <h1 style="font-size: clamp(28px, 4vw, 44px); font-weight: 800;"><%= yield :page_title %></h1>
+          </div>
+          <%= yield :header_actions %>
+        </div>
+      <% end %>
+
+      <%= yield %>
+    </div>
   </body>
 </html>
