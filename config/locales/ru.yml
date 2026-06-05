@@ -116,6 +116,12 @@ ru:
         mentors: "Менторы"
         logout: "Выйти"
         back: "← Назад"
+    application:
+      nav:
+        dashboard: "Дашборд"
+        mentors: "Менторы"
+        logout: "Выйти"
+        login: "Войти"
   admin:
     chats:
       index:
