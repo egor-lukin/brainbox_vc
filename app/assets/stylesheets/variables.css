@@ -1,0 +1,32 @@
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #f4f2ee;
+  --white: #ffffff;
+  --dark: #12151f;
+  --text: #12151f;
+  --text-2: #444c5e;
+  --text-3: #8891a6;
+  --accent: #1847e3;
+  --accent-hover: #1238c0;
+  --accent-light: #eef1fd;
+  --accent-muted: #c7d0f9;
+  --border: #e0dcd4;
+  --border-light: #ebebee;
+  --shadow: 0 1px 3px rgba(18,21,31,.06);
+  --shadow-md: 0 8px 32px rgba(18,21,31,.10);
+  --shadow-lg: 0 24px 64px rgba(18,21,31,.14);
+  --radius: 10px;
+  --radius-lg: 16px;
+  --radius-pill: 100px;
+}
+
+html { font-size: 16px; scroll-behavior: smooth; }
+
+body {
+  font-family: 'Onest', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
