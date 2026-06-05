@@ -1,2 +1,12 @@
-<h1><%= @startup.name %></h1>
-<p><%= link_to "Monthly Updates", partner_startup_monthly_updates_path(@startup) %></p>
+<div class="page-wrapper">
+  <div class="mb-32">
+    <p class="eyebrow">Startup</p>
+    <h1 style="font-size: clamp(28px, 4vw, 44px); font-weight: 800;"><%= @startup.name %></h1>
+  </div>
+
+  <div class="card">
+    <h4>Monthly Updates</h4>
+    <p style="font-size:13px; margin-bottom:16px;">Review submitted updates from this startup.</p>
+    <%= link_to "View Monthly Updates", partner_startup_monthly_updates_path(@startup), class: "btn btn-primary" %>
+  </div>
+</div>

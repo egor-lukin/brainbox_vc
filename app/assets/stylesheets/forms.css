@@ -1,0 +1,60 @@
+/* ── FORM ELEMENTS ── */
+input[type="text"],
+input[type="email"],
+input[type="password"],
+input[type="number"],
+input[type="file"],
+textarea,
+select {
+  display: block; width: 100%;
+  background: var(--white); color: var(--text);
+  border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 10px 14px; font-family: 'Onest', sans-serif; font-size: 14px;
+  transition: border-color .15s, box-shadow .15s;
+}
+input[type="text"]:focus,
+input[type="email"]:focus,
+input[type="password"]:focus,
+input[type="number"]:focus,
+textarea:focus,
+select:focus {
+  outline: none;
+  border-color: var(--accent-muted);
+  box-shadow: 0 0 0 3px var(--accent-light);
+}
+textarea { min-height: 100px; resize: vertical; }
+
+label {
+  display: block; font-size: 13px; font-weight: 500;
+  color: var(--text-2); margin-bottom: 6px;
+}
+
+.form-group { display: flex; flex-direction: column; gap: 4px; margin-bottom: 16px; }
+
+/* ── FORM CARD WRAPPER ── */
+.form-card {
+  max-width: 480px; margin: 48px auto; padding: 36px;
+  background: var(--white); border: 1px solid var(--border);
+  border-radius: var(--radius-lg); box-shadow: var(--shadow-md);
+}
+.form-card h1 { font-size: 26px; margin-bottom: 8px; }
+.form-card .form-subtitle {
+  font-size: 14px; color: var(--text-2); margin-bottom: 28px;
+}
+
+/* ── FLASH MESSAGES ── */
+.flash {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 8px 16px; border-radius: var(--radius-pill);
+  font-size: 13px; font-weight: 500; margin-bottom: 20px;
+}
+.flash-notice { background: #dcfce7; color: #16a34a; }
+.flash-alert  { background: #fee2e2; color: #dc2626; }
+
+/* ── ERRORS ── */
+.form-errors {
+  background: #fee2e2; border: 1px solid #fecaca;
+  border-radius: var(--radius); padding: 12px 16px; margin-bottom: 20px;
+}
+.form-errors p { color: #dc2626; font-size: 13px; margin-bottom: 4px; }
+.form-errors p:last-child { margin-bottom: 0; }

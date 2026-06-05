@@ -1,69 +1,90 @@
 <%= form_with model: startup_request do |f| %>
   <% if startup_request.errors.any? %>
-    <div>
+    <div class="form-errors">
       <% startup_request.errors.full_messages.each do |msg| %>
         <p><%= msg %></p>
       <% end %>
     </div>
   <% end %>
 
-  <h2><%= t("startup_requests.form.basic_info") %></h2>
+  <p class="eyebrow" style="margin-bottom:20px;"><%= t("startup_requests.form.basic_info") %></p>
 
-  <%= f.label :name, t("startup_requests.form.name") %>
-  <%= f.text_field :name %>
+  <div class="form-group">
+    <%= f.label :name, t("startup_requests.form.name") %>
+    <%= f.text_field :name %>
+  </div>
+  <div class="form-group">
+    <%= f.label :site, t("startup_requests.form.site") %>
+    <%= f.text_field :site %>
+  </div>
+  <div class="form-group">
+    <%= f.label :description, t("startup_requests.form.description") %>
+    <%= f.text_area :description %>
+  </div>
+  <div class="form-group">
+    <%= f.label :industry, t("startup_requests.form.industry") %>
+    <%= f.select :industry,
+        StartupRequest.industries.keys.map { |k| [t("enums.industry.#{k}"), k] },
+        { include_blank: true } %>
+  </div>
+  <div class="form-group">
+    <%= f.label :stage, t("startup_requests.form.stage") %>
+    <%= f.select :stage,
+        StartupRequest.stages.keys.map { |k| [t("enums.stage.#{k}"), k] },
+        { include_blank: true } %>
+  </div>
 
-  <%= f.label :site, t("startup_requests.form.site") %>
-  <%= f.text_field :site %>
+  <p class="eyebrow" style="margin: 24px 0 20px;"><%= t("startup_requests.form.team") %></p>
 
-  <%= f.label :description, t("startup_requests.form.description") %>
-  <%= f.text_area :description %>
+  <div class="form-group">
+    <%= f.label :team_users, t("startup_requests.form.team_users") %>
+    <%= f.text_area :team_users %>
+  </div>
 
-  <%= f.label :industry, t("startup_requests.form.industry") %>
-  <%= f.select :industry,
-      StartupRequest.industries.keys.map { |k| [t("enums.industry.#{k}"), k] },
-      { include_blank: true } %>
+  <p class="eyebrow" style="margin: 24px 0 20px;"><%= t("startup_requests.form.investment") %></p>
 
-  <%= f.label :stage, t("startup_requests.form.stage") %>
-  <%= f.select :stage,
-      StartupRequest.stages.keys.map { |k| [t("enums.stage.#{k}"), k] },
-      { include_blank: true } %>
+  <div class="form-group">
+    <%= f.label :round, t("startup_requests.form.round") %>
+    <%= f.text_field :round %>
+  </div>
+  <div class="form-group">
+    <%= f.label :assessment, t("startup_requests.form.assessment") %>
+    <%= f.text_field :assessment %>
+  </div>
+  <div class="form-group">
+    <%= f.label :goal, t("startup_requests.form.goal") %>
+    <%= f.text_field :goal %>
+  </div>
 
-  <h2><%= t("startup_requests.form.team") %></h2>
+  <p class="eyebrow" style="margin: 24px 0 20px;"><%= t("startup_requests.form.metrics") %></p>
 
-  <%= f.label :team_users, t("startup_requests.form.team_users") %>
-  <%= f.text_area :team_users %>
+  <div class="form-group">
+    <%= f.label :mrr, t("startup_requests.form.mrr") %>
+    <%= f.text_field :mrr %>
+  </div>
+  <div class="form-group">
+    <%= f.label :clients_count, t("startup_requests.form.clients_count") %>
+    <%= f.text_field :clients_count %>
+  </div>
+  <div class="form-group">
+    <%= f.label :main_question, t("startup_requests.form.main_question") %>
+    <%= f.text_area :main_question %>
+  </div>
 
-  <h2><%= t("startup_requests.form.investment") %></h2>
-
-  <%= f.label :round, t("startup_requests.form.round") %>
-  <%= f.text_field :round %>
-
-  <%= f.label :assessment, t("startup_requests.form.assessment") %>
-  <%= f.text_field :assessment %>
-
-  <%= f.label :goal, t("startup_requests.form.goal") %>
-  <%= f.text_field :goal %>
-
-  <h2><%= t("startup_requests.form.metrics") %></h2>
-
-  <%= f.label :mrr, t("startup_requests.form.mrr") %>
-  <%= f.text_field :mrr %>
-
-  <%= f.label :clients_count, t("startup_requests.form.clients_count") %>
-  <%= f.text_field :clients_count %>
-
-  <%= f.label :main_question, t("startup_requests.form.main_question") %>
-  <%= f.text_area :main_question %>
-
-  <%= f.submit t("startup_requests.form.save") %>
-
-  <% if startup_request.persisted? %>
-    <%= hidden_field_tag :startup_request_id, startup_request.id %>
-    <%= button_tag t("startup_requests.form.send"),
-        type: "submit",
-        formaction: startups_path,
-        formmethod: "post" %>
-  <% else %>
-    <%= button_tag t("startup_requests.form.send"), type: "submit", disabled: true %>
-  <% end %>
+  <div class="flex gap-12 mt-24 flex-wrap">
+    <%= f.submit t("startup_requests.form.save"), class: "btn btn-ghost" %>
+    <% if startup_request.persisted? %>
+      <%= hidden_field_tag :startup_request_id, startup_request.id %>
+      <%= button_tag t("startup_requests.form.send"),
+          type: "submit",
+          formaction: startups_path,
+          formmethod: "post",
+          class: "btn btn-primary" %>
+    <% else %>
+      <%= button_tag t("startup_requests.form.send"),
+          type: "submit",
+          disabled: true,
+          class: "btn btn-primary" %>
+    <% end %>
+  </div>
 <% end %>

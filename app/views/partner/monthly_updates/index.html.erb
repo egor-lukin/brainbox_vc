@@ -1,11 +1,29 @@
-<h1>Monthly Updates — <%= @startup.name %></h1>
-<p><%= link_to "Add Update", new_partner_startup_monthly_update_path(@startup) %></p>
-<% @monthly_updates.each do |update| %>
-  <div>
-    <p>Status: <%= update.status %></p>
-    <p>Submitted: <%= update.created_at.strftime("%B %d, %Y") %></p>
-    <% if update.ai_summary.present? %>
-      <p>Summary: <%= update.ai_summary %></p>
-    <% end %>
+<div class="page-wrapper">
+  <div class="flex items-center justify-between mb-32 flex-wrap gap-16">
+    <div>
+      <p class="eyebrow">Monthly Updates</p>
+      <h1 style="font-size: clamp(28px, 4vw, 44px); font-weight: 800;"><%= @startup.name %></h1>
+    </div>
+    <%= link_to "Add Update", new_partner_startup_monthly_update_path(@startup), class: "btn btn-primary" %>
   </div>
-<% end %>
+
+  <% if @monthly_updates.empty? %>
+    <div class="card text-center">
+      <p>No updates yet.</p>
+    </div>
+  <% else %>
+    <div class="flex flex-col gap-16">
+      <% @monthly_updates.each do |update| %>
+        <div class="card">
+          <div class="flex items-center justify-between mb-12">
+            <span class="tag tag-<%= update.status == 'processed' ? 'green' : 'grey' %>"><%= update.status.humanize %></span>
+            <span style="font-size:12px; color:var(--text-3);"><%= update.created_at.strftime("%B %d, %Y") %></span>
+          </div>
+          <% if update.ai_summary.present? %>
+            <p style="font-size:14px;"><%= update.ai_summary %></p>
+          <% end %>
+        </div>
+      <% end %>
+    </div>
+  <% end %>
+</div>
