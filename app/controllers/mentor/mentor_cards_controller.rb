@@ -2,13 +2,11 @@ class Mentor::MentorCardsController < Mentor::BaseController
   skip_before_action :require_mentor_card!
 
   def edit
-    @mentor_card = Current.session.user.mentor_card ||
-                   Current.session.user.build_mentor_card
+    @mentor_card = current_user.mentor_card || current_user.build_mentor_card
   end
 
   def update
-    @mentor_card = Current.session.user.mentor_card ||
-                   Current.session.user.build_mentor_card
+    @mentor_card = current_user.mentor_card || current_user.build_mentor_card
     if @mentor_card.update(mentor_card_params)
       if @mentor_card.completed?
         redirect_to mentor_dashboard_path, notice: "Профиль сохранён."

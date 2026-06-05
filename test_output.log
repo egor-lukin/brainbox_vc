@@ -1,0 +1,152 @@
+.........../home/azx/.local/share/mise/installs/ruby/4.0.3/lib/ruby/gems/4.0.0/gems/rspec-rails-8.0.4/lib/rspec/rails/matchers/have_http_status.rb:219: warning: Status code :unprocessable_entity is deprecated and will be removed in a future version of Rack. Please use :unprocessable_content instead.
+.******...........................................**................................***.***............********FFFFF.
+
+Pending: (Failures listed here are expected and do not affect your suite's status)
+
+  1) HomeHelper add some examples to (or delete) /home/azx/dev/brainbox_vc/spec/helpers/home_helper_spec.rb
+     # Not yet implemented
+     # ./spec/helpers/home_helper_spec.rb:14
+
+  2) Mentor::MentorsHelper add some examples to (or delete) /home/azx/dev/brainbox_vc/spec/helpers/mentor/mentors_helper_spec.rb
+     # Not yet implemented
+     # ./spec/helpers/mentor/mentors_helper_spec.rb:14
+
+  3) Mentor::RequestsHelper add some examples to (or delete) /home/azx/dev/brainbox_vc/spec/helpers/mentor/requests_helper_spec.rb
+     # Not yet implemented
+     # ./spec/helpers/mentor/requests_helper_spec.rb:14
+
+  4) Partner::DashboardHelper add some examples to (or delete) /home/azx/dev/brainbox_vc/spec/helpers/partner/dashboard_helper_spec.rb
+     # Not yet implemented
+     # ./spec/helpers/partner/dashboard_helper_spec.rb:14
+
+  5) Partner::MentorsHelper add some examples to (or delete) /home/azx/dev/brainbox_vc/spec/helpers/partner/mentors_helper_spec.rb
+     # Not yet implemented
+     # ./spec/helpers/partner/mentors_helper_spec.rb:14
+
+  6) Partner::RequestsHelper add some examples to (or delete) /home/azx/dev/brainbox_vc/spec/helpers/partner/requests_helper_spec.rb
+     # Not yet implemented
+     # ./spec/helpers/partner/requests_helper_spec.rb:14
+
+  7) MonthlyUpdate broadcasts broadcasts index card replace on update
+     # Temporarily skipped with xit
+     # ./spec/models/monthly_update_spec.rb:31
+
+  8) MonthlyUpdate broadcasts broadcasts show content replace on update
+     # Temporarily skipped with xit
+     # ./spec/models/monthly_update_spec.rb:38
+
+  9) Mentor::Mentors GET /index returns http success
+     # Temporarily skipped with xdescribe
+     # ./spec/requests/mentor/mentors_spec.rb:5
+
+  10) Mentor::Mentors GET /show returns http success
+     # Temporarily skipped with xdescribe
+     # ./spec/requests/mentor/mentors_spec.rb:12
+
+  11) Mentor::Requests GET /index returns http success
+     # Temporarily skipped with xdescribe
+     # ./spec/requests/mentor/requests_spec.rb:5
+
+  12) Partner::Mentors GET /index returns http success
+     # Temporarily skipped with xdescribe
+     # ./spec/requests/partner/mentors_spec.rb:5
+
+  13) Partner::Mentors GET /show returns http success
+     # Temporarily skipped with xdescribe
+     # ./spec/requests/partner/mentors_spec.rb:12
+
+  14) Partner::Requests GET /index returns http success
+     # Temporarily skipped with xdescribe
+     # ./spec/requests/partner/requests_spec.rb:5
+
+  15) home/show.html.erb add some examples to (or delete) /home/azx/dev/brainbox_vc/spec/views/home/show.html.erb_spec.rb
+     # Not yet implemented
+     # ./spec/views/home/show.html.erb_spec.rb:4
+
+  16) mentors/index.html.erb add some examples to (or delete) /home/azx/dev/brainbox_vc/spec/views/mentor/mentors/index.html.erb_spec.rb
+     # Not yet implemented
+     # ./spec/views/mentor/mentors/index.html.erb_spec.rb:4
+
+  17) mentors/show.html.erb add some examples to (or delete) /home/azx/dev/brainbox_vc/spec/views/mentor/mentors/show.html.erb_spec.rb
+     # Not yet implemented
+     # ./spec/views/mentor/mentors/show.html.erb_spec.rb:4
+
+  18) requests/index.html.erb add some examples to (or delete) /home/azx/dev/brainbox_vc/spec/views/mentor/requests/index.html.erb_spec.rb
+     # Not yet implemented
+     # ./spec/views/mentor/requests/index.html.erb_spec.rb:4
+
+  19) dashboard/show.html.erb add some examples to (or delete) /home/azx/dev/brainbox_vc/spec/views/partner/dashboard/show.html.erb_spec.rb
+     # Not yet implemented
+     # ./spec/views/partner/dashboard/show.html.erb_spec.rb:4
+
+  20) mentors/index.html.erb add some examples to (or delete) /home/azx/dev/brainbox_vc/spec/views/partner/mentors/index.html.erb_spec.rb
+     # Not yet implemented
+     # ./spec/views/partner/mentors/index.html.erb_spec.rb:4
+
+  21) mentors/show.html.erb add some examples to (or delete) /home/azx/dev/brainbox_vc/spec/views/partner/mentors/show.html.erb_spec.rb
+     # Not yet implemented
+     # ./spec/views/partner/mentors/show.html.erb_spec.rb:4
+
+  22) requests/index.html.erb add some examples to (or delete) /home/azx/dev/brainbox_vc/spec/views/partner/requests/index.html.erb_spec.rb
+     # Not yet implemented
+     # ./spec/views/partner/requests/index.html.erb_spec.rb:4
+
+Failures:
+
+  1) MonthlyUpdateSummarizationWorkflow#run sets status to agent_processing_completed on success
+     Failure/Error: chat = Ai::Chat.create!(agent_type: :summary_agent)
+
+     RubyLLM::ConfigurationError:
+       Missing configuration for OpenRouter: openrouter_api_key
+     # ./app/agents/summarization_agent.rb:21:in 'SummarizationAgent#run'
+     # ./app/workflows/monthly_update_summarization_workflow.rb:9:in 'MonthlyUpdateSummarizationWorkflow#run'
+     # ./spec/workflows/monthly_update_summarization_workflow_spec.rb:91:in 'block (3 levels) in <compiled>'
+
+  2) MonthlyUpdateSummarizationWorkflow#run saves all ai fields on the monthly update
+     Failure/Error: chat = Ai::Chat.create!(agent_type: :summary_agent)
+
+     RubyLLM::ConfigurationError:
+       Missing configuration for OpenRouter: openrouter_api_key
+     # ./app/agents/summarization_agent.rb:21:in 'SummarizationAgent#run'
+     # ./app/workflows/monthly_update_summarization_workflow.rb:9:in 'MonthlyUpdateSummarizationWorkflow#run'
+     # ./spec/workflows/monthly_update_summarization_workflow_spec.rb:96:in 'block (3 levels) in <compiled>'
+
+  3) MonthlyUpdateSummarizationWorkflow#run passes the transcript to SummarizationAgent
+     Failure/Error: chat = Ai::Chat.create!(agent_type: :summary_agent)
+
+     RubyLLM::ConfigurationError:
+       Missing configuration for OpenRouter: openrouter_api_key
+     # ./app/agents/summarization_agent.rb:21:in 'SummarizationAgent#run'
+     # ./app/workflows/monthly_update_summarization_workflow.rb:9:in 'MonthlyUpdateSummarizationWorkflow#run'
+     # ./spec/workflows/monthly_update_summarization_workflow_spec.rb:107:in 'block (3 levels) in <compiled>'
+
+  4) MonthlyUpdateSummarizationWorkflow#run runs MatcherAgent for each hypothesis
+     Failure/Error: chat = Ai::Chat.create!(agent_type: :summary_agent)
+
+     RubyLLM::ConfigurationError:
+       Missing configuration for OpenRouter: openrouter_api_key
+     # ./app/agents/summarization_agent.rb:21:in 'SummarizationAgent#run'
+     # ./app/workflows/monthly_update_summarization_workflow.rb:9:in 'MonthlyUpdateSummarizationWorkflow#run'
+     # ./spec/workflows/monthly_update_summarization_workflow_spec.rb:114:in 'block (3 levels) in <compiled>'
+
+  5) MonthlyUpdateSummarizationWorkflow#run creates a MentorSuggestion for each hypothesis
+     Failure/Error: chat = Ai::Chat.create!(agent_type: :summary_agent)
+
+     RubyLLM::ConfigurationError:
+       Missing configuration for OpenRouter: openrouter_api_key
+     # ./app/agents/summarization_agent.rb:21:in 'SummarizationAgent#run'
+     # ./app/workflows/monthly_update_summarization_workflow.rb:9:in 'MonthlyUpdateSummarizationWorkflow#run'
+     # ./spec/workflows/monthly_update_summarization_workflow_spec.rb:126:in 'block (4 levels) in <compiled>'
+     # ./spec/workflows/monthly_update_summarization_workflow_spec.rb:126:in 'block (3 levels) in <compiled>'
+
+Finished in 1.25 seconds (files took 1.4 seconds to load)
+128 examples, 5 failures, 22 pending
+
+Failed examples:
+
+rspec ./spec/workflows/monthly_update_summarization_workflow_spec.rb:90 # MonthlyUpdateSummarizationWorkflow#run sets status to agent_processing_completed on success
+rspec ./spec/workflows/monthly_update_summarization_workflow_spec.rb:95 # MonthlyUpdateSummarizationWorkflow#run saves all ai fields on the monthly update
+rspec ./spec/workflows/monthly_update_summarization_workflow_spec.rb:106 # MonthlyUpdateSummarizationWorkflow#run passes the transcript to SummarizationAgent
+rspec ./spec/workflows/monthly_update_summarization_workflow_spec.rb:113 # MonthlyUpdateSummarizationWorkflow#run runs MatcherAgent for each hypothesis
+rspec ./spec/workflows/monthly_update_summarization_workflow_spec.rb:125 # MonthlyUpdateSummarizationWorkflow#run creates a MentorSuggestion for each hypothesis
+
