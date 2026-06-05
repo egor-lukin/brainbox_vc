@@ -14,7 +14,7 @@ class User < ApplicationRecord
 
   validates :first_name, :last_name, presence: true, if: -> { independent_mentor? || partner_mentor? }
 
-  enum :role, { founder: "founder", independent_mentor: "independent_mentor", partner_mentor: "partner_mentor" }
+  enum :role, { founder: "founder", independent_mentor: "independent_mentor", partner_mentor: "partner_mentor", admin: "admin" }
 
   enum :confirmation_status, { not_approved: "not_approved", approved: "approved" }, default: :not_approved
 
