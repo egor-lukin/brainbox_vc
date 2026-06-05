@@ -26,6 +26,7 @@ Rails.application.routes.draw do
 
   namespace :mentor do
     resource :dashboard, only: [ :show ]
+    resource :mentor_card, only: [ :edit, :update ]
     resources :requests, only: [ :index ]
     resources :mentors, only: [ :index, :show ]
   end
