@@ -12,6 +12,16 @@ RSpec.describe "Admin::Chats", type: :request do
       end
     end
 
+    context "when authenticated as non-admin" do
+      let(:non_admin) { create(:user, :partner_mentor) }
+
+      it "redirects to root" do
+        sign_in(non_admin)
+        get admin_chats_path
+        expect(response).to redirect_to(root_path)
+      end
+    end
+
     context "when authenticated as admin" do
       it "returns 200" do
         sign_in(admin)
