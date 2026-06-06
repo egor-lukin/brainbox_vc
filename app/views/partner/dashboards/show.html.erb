@@ -1,2 +1,16 @@
-<% content_for :eyebrow, t(".eyebrow") %>
-<% content_for :page_title, t(".title") %>
+<% content_for :page_title, "Dashboard" %>
+
+<div class="stats-grid">
+  <div class="stat">
+    <div class="stat-num"><%= @startups.count %></div>
+    <div class="stat-label">All Startups Count</div>
+  </div>
+  <div class="stat">
+    <div class="stat-num"><%= @mentored_startups.count %></div>
+    <div class="stat-label">My Startups Count</div>
+  </div>
+  <div class="stat">
+    <div class="stat-num"><%= @requests.count %></div>
+    <div class="stat-label">Requests Count</div>
+  </div>
+</div>
