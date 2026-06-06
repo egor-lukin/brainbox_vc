@@ -1,18 +1,279 @@
-<div style="padding: 108px 32px 72px; max-width: 1100px; margin: 0 auto; text-align: center;">
+<%# ── Hero ── %>
+<div style="padding: 108px 32px 80px; max-width: 1100px; margin: 0 auto; text-align: center;">
   <div style="display:inline-flex; align-items:center; gap:8px; background:var(--white); border:1px solid var(--border); border-radius:var(--radius-pill); padding:5px 14px 5px 10px; font-size:12px; font-weight:500; color:var(--text-2); margin-bottom:36px;">
     <span style="width:6px;height:6px;border-radius:50%;background:var(--accent);flex-shrink:0;"></span>
     <%= t(".badge") %>
   </div>
-
-  <h1>BrainBox <span class="blue">VC</span></h1>
-  <p class="hero-sub"><%= t(".tagline") %></p>
-
-  <div style="display:flex; gap:12px; justify-content:center; flex-wrap:wrap; margin-bottom:72px;">
-    <%= link_to t(".apply"), "#startup_request", data: { turbo: false }, class: "btn btn-primary btn-lg" %>
+  <h1>Умный венчурный фонд <span class="blue">нового поколения</span></h1>
+  <p class="hero-sub">Мы ищем не стартапы. Мы ищем пары.<br>Каждый стартап получает профильного эксперта-ментора, который инвестирует своё время.</p>
+  <div style="display:flex; gap:12px; justify-content:center; flex-wrap:wrap;">
+    <%= link_to t(".apply"), startup_request_path, class: "btn btn-primary btn-lg" %>
     <%= link_to t(".become_mentor"), mentor_path, class: "btn btn-ghost btn-lg" %>
   </div>
 </div>
 
-<div style="background:var(--white); border-top:1px solid var(--border); border-bottom:1px solid var(--border); padding:32px;">
-  <%= turbo_frame_tag :startup_request, src: new_startup_request_path %>
+<%# ── Stats ── %>
+<div class="landing-section">
+  <div class="page-wrapper">
+    <div class="stats-grid">
+      <div class="stat">
+        <div class="stat-num">100<em>+</em></div>
+        <div class="stat-label">Менторов и инвесторов<br>в сообществе фонда</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">500<em>М</em></div>
+        <div class="stat-label">Рублей<br>под управлением</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">5</div>
+        <div class="stat-label">Портфельных<br>компаний</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">1<em>:1</em></div>
+        <div class="stat-label">Ментор на каждый<br>портфельный проект</div>
+      </div>
+    </div>
+  </div>
 </div>
+
+<%# ── Case study ── %>
+<div class="landing-section">
+  <div class="page-wrapper">
+    <p class="section-label">AI-матч в действии</p>
+    <h2 class="section-heading">Гипотеза роста · VOX</h2>
+    <div class="case-study">
+      <div class="case-grid">
+        <div>
+          <p class="case-study-label">Стартап нуждается в</p>
+          <p class="case-need"><strong>«Для масштабирования нужен эксперт по Enterprise Sales</strong> с опытом перехода B2B SaaS в корпоративный сегмент»</p>
+          <div class="tags mt-16">
+            <span class="tag tag-blue">Enterprise Sales</span>
+            <span class="tag tag-blue">B2B SaaS</span>
+            <span class="tag tag-grey">Корпоративный</span>
+          </div>
+        </div>
+        <div style="text-align:center; flex-shrink:0;">
+          <div class="case-match-score">92%</div>
+          <div class="case-match-label">AI-матч</div>
+        </div>
+      </div>
+      <div class="mentor-card">
+        <div class="avatar">РШ</div>
+        <div>
+          <div class="mentor-name">Ринат Шамсиев</div>
+          <div class="mentor-role">Ведущий трекер ФРИИ · CEO Zvonobot</div>
+          <ul class="content-list mt-12">
+            <li>Опыт масштабирования B2B SaaS 500+ компаний</li>
+            <li>Специализация — переход в корпоративный сегмент</li>
+            <li>Трекер ФРИИ с фокусом на Enterprise</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<%# ── Process ── %>
+<div class="landing-section" id="how">
+  <div class="page-wrapper">
+    <p class="section-label">Как это работает</p>
+    <h2 class="section-heading">От заявки до роста — управляемый процесс</h2>
+    <p class="section-body">Мы не рассматриваем питч-деки в очереди. Каждый стартап проходит структурированный путь от первого звонка до сделки.</p>
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">1</div>
+        <div class="step-title">Заявка и welcome-call</div>
+        <div class="step-desc">Стартап подаёт карточку. Матч-мейкер проводит 30-минутный звонок.</div>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <div class="step-title">Гипотеза роста</div>
+        <div class="step-desc">Матч-мейкер формулирует главный барьер масштабирования.</div>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <div class="step-title">AI-подбор ментора</div>
+        <div class="step-desc">Система анализирует гипотезу и находит профильного эксперта из сообщества.</div>
+      </div>
+      <div class="step">
+        <div class="step-num">4</div>
+        <div class="step-title">Сделка и сопровождение</div>
+        <div class="step-desc">Фонд входит в капитал. Ежемесячный ритм работы с ментором.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<%# ── Mentors ── %>
+<div class="landing-section" id="mentors">
+  <div class="page-wrapper">
+    <p class="section-label">Сообщество</p>
+    <h2 class="section-heading">Менторы фонда</h2>
+    <p class="section-body">Инвесторы, которые вкладывают не только деньги — но и своё время и экспертизу в каждый портфельный стартап.</p>
+    <div class="mentors-grid">
+      <div class="mentor-card">
+        <div class="avatar">ОЛ</div>
+        <div>
+          <div class="mentor-name">Олег Любимов</div>
+          <div class="mentor-role">CEO Selectel — лидер рынка облачных серверов в РФ</div>
+        </div>
+      </div>
+      <div class="mentor-card">
+        <div class="avatar">НК</div>
+        <div>
+          <div class="mentor-name">Никита Калиниченко</div>
+          <div class="mentor-role">Partner, Flint Capital</div>
+        </div>
+      </div>
+      <div class="mentor-card">
+        <div class="avatar">ПП</div>
+        <div>
+          <div class="mentor-name">Пётр Патрунин</div>
+          <div class="mentor-role">Трекер ФРИИ</div>
+        </div>
+      </div>
+      <div class="mentor-card">
+        <div class="avatar">МВ</div>
+        <div>
+          <div class="mentor-name">Михаил Васильев</div>
+          <div class="mentor-role">CTO VK Cloud</div>
+        </div>
+      </div>
+      <div class="mentor-card">
+        <div class="avatar">НТ</div>
+        <div>
+          <div class="mentor-name">Наталья Тимошкина</div>
+          <div class="mentor-role">CMO Skyeng</div>
+        </div>
+      </div>
+      <div class="mentor-card">
+        <div class="avatar">ЛБ</div>
+        <div>
+          <div class="mentor-name">Лев Борщёв</div>
+          <div class="mentor-role">CEO Карма</div>
+        </div>
+      </div>
+      <div class="mentor-card">
+        <div class="avatar">РШ</div>
+        <div>
+          <div class="mentor-name">Ринат Шамсиев</div>
+          <div class="mentor-role">Ведущий трекер ФРИИ · CEO Zvonobot</div>
+        </div>
+      </div>
+      <div class="mentor-card">
+        <div class="avatar">ДТ</div>
+        <div>
+          <div class="mentor-name">Дмитрий Тренин</div>
+          <div class="mentor-role">Founder Wheely</div>
+        </div>
+      </div>
+      <div class="mentor-card">
+        <div class="avatar">СМ</div>
+        <div>
+          <div class="mentor-name">Светлана Миронова</div>
+          <div class="mentor-role">Partner, Runa Capital</div>
+        </div>
+      </div>
+      <div class="mentor-card">
+        <div class="avatar">РБ</div>
+        <div>
+          <div class="mentor-name">Ринат Белталиев</div>
+          <div class="mentor-role">Founder brainbox</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<%# ── Portfolio ── %>
+<div class="landing-section" id="portfolio">
+  <div class="page-wrapper">
+    <p class="section-label">Портфель</p>
+    <h2 class="section-heading">Компании фонда</h2>
+    <p class="section-body">Каждый портфельный стартап работает с профильным ментором над главным барьером роста.</p>
+    <div class="portfolio-grid">
+      <div class="portfolio-card">
+        <div class="portfolio-badge">HM</div>
+        <div class="portfolio-name">Hiremate</div>
+        <div class="portfolio-desc">AI-рекрутинговая платформа нового поколения</div>
+      </div>
+      <div class="portfolio-card">
+        <div class="portfolio-badge">VX</div>
+        <div class="portfolio-name">VOX</div>
+        <div class="portfolio-desc">Голосовой AI-ассистент для корпоративных клиентов</div>
+      </div>
+      <div class="portfolio-card">
+        <div class="portfolio-badge">IN</div>
+        <div class="portfolio-name">Indee</div>
+        <div class="portfolio-desc">Платформа независимого кино</div>
+      </div>
+      <div class="portfolio-card">
+        <div class="portfolio-badge">ДЖ</div>
+        <div class="portfolio-name">Долгожитель</div>
+        <div class="portfolio-desc">Сервис продления активного долголетия</div>
+      </div>
+      <div class="portfolio-card">
+        <div class="portfolio-badge">BB</div>
+        <div class="portfolio-name">Бит за Бид</div>
+        <div class="portfolio-desc">Платформа монетизации для музыкантов</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<%# ── Mentor CTA ── %>
+<div class="landing-section">
+  <div class="page-wrapper">
+    <div class="mentor-cta">
+      <h2>Стать ментором фонда</h2>
+      <p>Вы становитесь LP фонда и получаете долю в стартапе в обмен на свою экспертизу и время.</p>
+      <%= link_to "Узнать подробнее →", mentor_path, class: "btn btn-primary btn-lg" %>
+      <p class="mentor-cta-note">Рассматриваем по приглашению<br>или по рекомендации</p>
+    </div>
+  </div>
+</div>
+
+<%# ── Ecosystem ── %>
+<div class="landing-section">
+  <div class="page-wrapper">
+    <p class="section-label">Экосистема</p>
+    <h2 class="section-heading">Экосистема Brainbox</h2>
+    <p class="section-body">Три платформы — один путь от идеи до масштабирования.</p>
+    <div class="ecosystem-grid">
+      <a href="https://0.brainbox.vc" class="ecosystem-card" target="_blank" rel="noopener">
+        <div class="eco-label">0</div>
+        <div class="eco-title">0.brainbox.vc — Песочница</div>
+        <div class="eco-desc">Путь от идеи до создания стартапа</div>
+      </a>
+      <a href="https://brainbox.vc" class="ecosystem-card" target="_blank" rel="noopener">
+        <div class="eco-label">∞</div>
+        <div class="eco-title">brainbox.vc — Платформа</div>
+        <div class="eco-desc">Путь от стартапа до первых бизнес-ангелов</div>
+      </a>
+      <div class="ecosystem-card active">
+        <div class="eco-label">I</div>
+        <div class="eco-title">1.brainbox.vc — Smart-фонд</div>
+        <div class="eco-desc">Путь от первых инвестиций до масштабирования</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<%# ── Footer ── %>
+<footer>
+  <div class="footer-inner">
+    <div>
+      <div style="font-family:'Geologica',sans-serif;font-weight:700;font-size:15px;letter-spacing:-0.04em;margin-bottom:8px;">brainbox<span style="color:var(--accent)">_I</span></div>
+      <p class="hint">Умный венчурный фонд<br>1.brainbox.vc</p>
+    </div>
+    <div>
+      <h4 style="font-size:13px;margin-bottom:8px;">Стартапам</h4>
+      <%= link_to "Подать заявку", startup_request_path, class: "section-nav-link" %>
+    </div>
+    <div>
+      <h4 style="font-size:13px;margin-bottom:8px;">Менторам</h4>
+      <%= link_to "Стать ментором", mentor_path, class: "section-nav-link" %>
+    </div>
+  </div>
+  <div class="footer-bottom">© 2025 brainbox_I · «Вместе формируем капитал, вместе защищаем его своим временем»</div>
+</footer>

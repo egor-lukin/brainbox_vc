@@ -5,8 +5,8 @@ Rails.application.routes.draw do
   get "login" => "auth/magic_links#new"
 
   root to: "home#show"
+  resource :startup_request, only: [ :show, :create ]
   resource :mentor, only: [ :show, :create ]
-  resources :startup_requests, only: [ :new, :create ]
 
   namespace :auth do
     resources :magic_links, only: [ :new, :create, :show ], param: :token

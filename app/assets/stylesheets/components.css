@@ -142,3 +142,143 @@
   background-size: 800px 100%;
   animation: skeleton-shimmer 1.5s infinite linear;
 }
+
+/* ── APPLY PAGE LAYOUT ── */
+.apply-layout {
+  display: grid;
+  grid-template-columns: 300px 1fr;
+  gap: 64px;
+  align-items: flex-start;
+}
+.apply-sidebar { position: sticky; top: 80px; }
+
+/* Vertical step list */
+.step-list { display: flex; flex-direction: column; gap: 0; margin: 32px 0; }
+.step-list-item {
+  display: flex; gap: 14px; align-items: flex-start;
+  position: relative;
+}
+.step-list-item:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  left: 13px; top: 32px;
+  width: 2px; height: calc(100% + 4px);
+  background: var(--border);
+}
+.step-list-num {
+  width: 28px; height: 28px; border-radius: 50%; flex-shrink: 0;
+  background: var(--accent-light); color: var(--accent);
+  font-size: 12px; font-weight: 700;
+  display: flex; align-items: center; justify-content: center;
+  position: relative; z-index: 1;
+}
+.step-list-title { font-size: 14px; font-weight: 700; margin-bottom: 4px; padding-top: 4px; }
+.step-list-desc  { font-size: 13px; color: var(--text-2); line-height: 1.5; padding-bottom: 20px; }
+
+/* Guarantee callout */
+.guarantee-card {
+  background: var(--bg); border: 1px solid var(--border);
+  border-radius: var(--radius-lg); padding: 16px 18px;
+  font-size: 13px; color: var(--text-2); line-height: 1.6;
+}
+.guarantee-card p { margin: 0; }
+
+/* Form section heading with subtitle */
+.form-section-header { margin-bottom: 20px; }
+.form-section-header h3 { margin-bottom: 4px; font-size: 18px; }
+.form-section-subtitle { font-size: 13px; color: var(--text-3); margin: 0; line-height: 1.4; }
+
+/* Two-column field grid inside forms */
+.form-grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+@media (max-width: 900px) {
+  .apply-layout { grid-template-columns: 1fr; gap: 32px; }
+  .apply-sidebar { position: static; }
+  .form-grid-2 { grid-template-columns: 1fr; }
+}
+
+/* ── LANDING SECTIONS ── */
+.landing-section { padding: 80px 0; border-top: 1px solid var(--border); }
+.section-label {
+  font-size: 11px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: 0.12em; color: var(--accent); margin-bottom: 12px;
+}
+.section-heading { margin-bottom: 16px; }
+.section-body {
+  font-size: 16px; color: var(--text-2); line-height: 1.65;
+  max-width: 560px; margin-bottom: 40px;
+}
+
+/* ── CASE STUDY BLOCK ── */
+.case-study {
+  background: var(--white); border: 1px solid var(--border);
+  border-radius: var(--radius-lg); padding: 32px;
+}
+.case-study-label {
+  font-size: 12px; font-weight: 600; color: var(--text-3);
+  text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 20px;
+}
+.case-match-score {
+  font-family: 'Geologica', sans-serif; font-size: 52px; font-weight: 900;
+  color: var(--accent); letter-spacing: -0.04em; line-height: 1;
+}
+.case-match-label { font-size: 13px; color: var(--text-2); margin-top: 4px; }
+.case-grid {
+  display: grid; grid-template-columns: 1fr auto;
+  gap: 32px; align-items: center; margin-bottom: 24px;
+}
+.case-need { font-size: 14px; color: var(--text-2); line-height: 1.6; }
+.case-need strong { color: var(--text); }
+
+/* ── PORTFOLIO CARDS ── */
+.portfolio-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; }
+.portfolio-card {
+  background: var(--white); border: 1px solid var(--border);
+  border-radius: var(--radius-lg); padding: 20px;
+  text-decoration: none; display: block;
+  transition: border-color .2s, box-shadow .2s;
+}
+.portfolio-card:hover { border-color: var(--accent-muted); box-shadow: var(--shadow-md); }
+.portfolio-badge {
+  width: 40px; height: 40px; border-radius: var(--radius);
+  background: var(--accent-light); color: var(--accent);
+  font-size: 13px; font-weight: 800; font-family: 'Geologica', sans-serif;
+  display: flex; align-items: center; justify-content: center;
+  margin-bottom: 12px;
+}
+.portfolio-name { font-size: 14px; font-weight: 700; margin-bottom: 4px; color: var(--text); }
+.portfolio-desc { font-size: 12px; color: var(--text-2); line-height: 1.5; }
+
+/* ── MENTOR CTA ── */
+.mentor-cta {
+  background: var(--white); border: 1px solid var(--border);
+  border-radius: var(--radius-lg); padding: 48px;
+  text-align: center;
+}
+.mentor-cta h2 { margin-bottom: 16px; }
+.mentor-cta p { max-width: 480px; margin: 0 auto 24px; }
+.mentor-cta-note { font-size: 13px; color: var(--text-3); margin-top: 16px; line-height: 1.5; }
+
+/* ── ECOSYSTEM ── */
+.ecosystem-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 14px; margin-top: 40px;
+}
+.ecosystem-card {
+  background: var(--white); border: 1px solid var(--border);
+  border-radius: var(--radius-lg); padding: 24px;
+  text-decoration: none; display: block;
+  transition: border-color .2s, box-shadow .2s;
+}
+.ecosystem-card:hover { border-color: var(--accent-muted); box-shadow: var(--shadow-md); }
+.ecosystem-card.active { border-color: var(--accent-muted); background: var(--accent-light); }
+.eco-label {
+  font-family: 'Geologica', sans-serif; font-size: 22px; font-weight: 900;
+  color: var(--accent); letter-spacing: -0.04em; margin-bottom: 10px;
+}
+.eco-title { font-size: 14px; font-weight: 700; color: var(--text); margin-bottom: 6px; }
+.eco-desc { font-size: 13px; color: var(--text-2); line-height: 1.5; }

@@ -1,7 +1,7 @@
 class StartupRequestsController < ApplicationController
   allow_unauthenticated_access
 
-  def new
+  def show
     @startup_request = StartupRequest.build
   end
 

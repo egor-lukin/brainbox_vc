@@ -1,4 +1,4 @@
-<%= form_with model: startup_request do |f| %>
+<%= form_with model: startup_request, url: startup_request_path do |f| %>
   <% if startup_request.errors.any? %>
     <div class="form-errors">
       <% startup_request.errors.full_messages.each do |msg| %>
@@ -8,7 +8,10 @@
   <% end %>
 
   <%# ── Section 1: О вас ── %>
-  <p class="eyebrow" style="margin-bottom:20px;"><%= t("startup_requests.form.about_you") %></p>
+  <div class="form-section-header">
+    <h3><%= t("startup_requests.form.about_you") %></h3>
+    <p class="form-section-subtitle">Расскажите о себе и своём опыте</p>
+  </div>
 
   <div class="form-group">
     <%= f.label :founder_name do %>
@@ -52,17 +55,22 @@
   </div>
 
   <%# ── Section 2: О проекте ── %>
-  <p class="eyebrow" style="margin: 24px 0 20px;"><%= t("startup_requests.form.about_project") %></p>
-
-  <div class="form-group">
-    <%= f.label :name do %>
-      <%= t("startup_requests.form.name") %> <span class="form-required">*</span>
-    <% end %>
-    <%= f.text_field :name %>
+  <div class="form-section-header" style="margin-top:32px;">
+    <h3><%= t("startup_requests.form.about_project") %></h3>
+    <p class="form-section-subtitle">Название, отрасль и описание</p>
   </div>
-  <div class="form-group">
-    <%= f.label :site, t("startup_requests.form.site") %>
-    <%= f.url_field :site, placeholder: "https://..." %>
+
+  <div class="form-grid-2">
+    <div class="form-group">
+      <%= f.label :name do %>
+        <%= t("startup_requests.form.name") %> <span class="form-required">*</span>
+      <% end %>
+      <%= f.text_field :name %>
+    </div>
+    <div class="form-group">
+      <%= f.label :site, t("startup_requests.form.site") %>
+      <%= f.url_field :site, placeholder: "https://..." %>
+    </div>
   </div>
   <div class="form-group">
     <%= f.label :launch_date, t("startup_requests.form.launch_date") %>
@@ -92,7 +100,10 @@
   </div>
 
   <%# ── Section 3: Результаты и потребности ── %>
-  <p class="eyebrow" style="margin: 24px 0 20px;"><%= t("startup_requests.form.results_and_needs") %></p>
+  <div class="form-section-header" style="margin-top:32px;">
+    <h3><%= t("startup_requests.form.results_and_needs") %></h3>
+    <p class="form-section-subtitle">Что уже сделано и какая нужна помощь</p>
+  </div>
 
   <div class="form-group">
     <%= f.label :current_results do %>
@@ -114,7 +125,10 @@
   </div>
 
   <%# ── Section 4: Инвестиции ── %>
-  <p class="eyebrow" style="margin: 24px 0 20px;"><%= t("startup_requests.form.investment") %></p>
+  <div class="form-section-header" style="margin-top:32px;">
+    <h3><%= t("startup_requests.form.investment") %></h3>
+    <p class="form-section-subtitle">Параметры раунда</p>
+  </div>
 
   <div class="form-group">
     <%= f.label :stage, t("startup_requests.form.stage") %>
@@ -135,7 +149,10 @@
     <%= f.text_field :goal %>
   </div>
 
-  <p class="eyebrow" style="margin: 24px 0 20px;"><%= t("startup_requests.form.metrics") %></p>
+  <div class="form-section-header" style="margin-top:32px;">
+    <h3><%= t("startup_requests.form.metrics") %></h3>
+    <p class="form-section-subtitle">Текущее состояние бизнеса</p>
+  </div>
 
   <div class="form-group">
     <%= f.label :mrr, t("startup_requests.form.mrr") %>
@@ -146,7 +163,10 @@
     <%= f.text_field :clients_count %>
   </div>
 
-  <p class="eyebrow" style="margin: 24px 0 20px;"><%= t("startup_requests.form.team") %></p>
+  <div class="form-section-header" style="margin-top:32px;">
+    <h3><%= t("startup_requests.form.team") %></h3>
+    <p class="form-section-subtitle">Участники проекта</p>
+  </div>
 
   <div class="form-group">
     <%= f.label :team_users, t("startup_requests.form.team_users") %>
