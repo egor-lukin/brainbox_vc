@@ -1,0 +1,56 @@
+<div class="page-wrapper">
+  <div class="apply-layout">
+
+    <%# ── Left sidebar ── %>
+    <aside class="apply-sidebar">
+      <span class="tag tag-blue" style="margin-bottom:20px; display:inline-block;">Стартапам</span>
+      <h2 style="margin-bottom:12px;">Подача заявки в фонд</h2>
+      <p style="font-size:14px; line-height:1.65; color:var(--text-2);">
+        После заполнения формы матч-мейкер свяжется с вами в течение 5 рабочих дней и назначит welcome-call.
+      </p>
+
+      <div class="step-list">
+        <div class="step-list-item">
+          <div class="step-list-num">1</div>
+          <div>
+            <div class="step-list-title">Заявка</div>
+            <div class="step-list-desc">Заполняете карточку стартапа</div>
+          </div>
+        </div>
+        <div class="step-list-item">
+          <div class="step-list-num">2</div>
+          <div>
+            <div class="step-list-title">Welcome-call</div>
+            <div class="step-list-desc">30-минутный звонок с матч-мейкером</div>
+          </div>
+        </div>
+        <div class="step-list-item">
+          <div class="step-list-num">3</div>
+          <div>
+            <div class="step-list-title">Гипотеза роста</div>
+            <div class="step-list-desc">Определяем главный барьер масштабирования</div>
+          </div>
+        </div>
+        <div class="step-list-item">
+          <div class="step-list-num">4</div>
+          <div>
+            <div class="step-list-title">Ментор и сделка</div>
+            <div class="step-list-desc">AI находит профильного эксперта, фонд входит в капитал</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="guarantee-card">
+        <p>Фонд инвестирует <strong>только</strong> если для стартапа найден подходящий ментор из сообщества. Это не недостаток — это гарантия качества.</p>
+      </div>
+    </aside>
+
+    <%# ── Right: form ── %>
+    <div>
+      <%= turbo_frame_tag :startup_request do %>
+        <%= render "startup_requests/form", startup_request: @startup_request %>
+      <% end %>
+    </div>
+
+  </div>
+</div>
